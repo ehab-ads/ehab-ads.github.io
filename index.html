@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>طلب إعلان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: عمود واحد مبني للهاتف أولاً، وشريط إرسال ثابت أسفل الشاشة */
+  --bg: #eceff2;
+  --surface: #ffffff;
+  --ink: #10151c;
+  --muted: #56616f;
+  --line: #d5dbe2;
+  --accent: #d92d20;
+  --on-accent: #ffffff;
+  --accent-soft: #fbe6e4;
+  --font: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+label, button, a, summary { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.75; }
+h1, h2, h3 { font-weight: 800; line-height: 1.45; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { width: min(720px, 100% - 32px); margin-inline: auto; }
+
+.top { padding-block: 24px 20px; border-bottom: 1.5px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.mark { position: relative; flex: none; width: 56px; height: 56px; border-radius: 16px; background: #0d0d0d; overflow: hidden; display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--line); }
+.mark img { width: 100%; height: 100%; display: block; }
+.mark span { color: var(--bg); font-size: 32px; font-weight: 800; line-height: 1.6; height: 56px; display: grid; place-items: center; transform: translateY(-4px); }
+.mark i { position: absolute; top: 10px; left: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.brand-text { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.brand-name { font-size: clamp(24px, 6.6vw, 30px); font-weight: 800; line-height: 1.5; margin: 0; }
+.brand-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.7; }
+.since { color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: 800; line-height: 1.85; }
+
+.hero { padding-block: 24px 24px; }
+.hero h1 { font-size: clamp(28px, 8vw, 46px); line-height: 1.4; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.lead { color: var(--muted); margin-top: 10px; font-size: 16px; line-height: 1.8; max-width: 34em; text-wrap: balance; }
+.strip { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.strip li { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.6; }
+.strip svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.strip span span { display: block; }
+.works { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px;
+  border-radius: 12px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  font-weight: 700; font-size: 16px; line-height: 1.3; text-decoration: none; cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.small { min-height: 40px; font-size: 14px; padding: 6px 14px; }
+
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 16px; margin-bottom: 16px; }
+.card > h2 { font-size: 20px; line-height: 1.5; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.num { flex: none; min-width: 26px; text-align: center; font-size: 13px; font-weight: 800; background: var(--ink); color: var(--bg); border-radius: 7px; padding: 0 7px; line-height: 26px; }
+
+/* package dropdown */
+.dd { position: relative; }
+.dd-btn {
+  width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+  font-size: 17px; font-weight: 700; line-height: 1.5; text-align: start; cursor: pointer;
+}
+.dd-btn[aria-expanded="true"] { border-color: var(--accent); }
+.dd-btn .ph { color: var(--muted); font-weight: 600; }
+.chev { flex: none; width: 10px; height: 10px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); margin-bottom: 4px; }
+.dd-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-bottom: -4px; }
+.dd-panel { margin-top: 8px; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.dd-head, .opt-row { display: grid; grid-template-columns: 1.05fr 0.8fr 1.35fr; gap: 8px; align-items: center; padding: 0 12px; }
+.dd-head { background: var(--bg); color: var(--muted); font-size: 12.5px; font-weight: 700; min-height: 34px; }
+.dd-list { max-height: 330px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.opt { display: block; position: relative; cursor: pointer; border-top: 1px solid var(--line); }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt-row { min-height: 50px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.opt-row b { font-size: 16px; font-weight: 800; }
+.opt-row span { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.opt input:checked + .opt-row { background: var(--accent-soft); box-shadow: inset -4px 0 0 var(--accent); }
+.opt input:checked + .opt-row span { color: var(--ink); }
+.opt input:focus-visible + .opt-row { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.picked { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.stat { background: var(--bg); border-radius: 12px; padding: 10px 8px; text-align: center; min-width: 0; }
+.stat:last-child { grid-column: 1 / -1; }
+.stat small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.6; }
+.stat strong { display: block; font-size: 15px; white-space: nowrap; font-weight: 800; line-height: 1.7; }
+.note { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 12px; }
+.days-pick { margin-top: 8px; background: var(--bg); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.days-text { display: flex; flex-direction: column; min-width: 0; }
+.days-text .l { font-size: 14px; line-height: 1.6; }
+.days-text small { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.6; }
+.stepper { flex: none; display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 3px; }
+.step { width: 40px; height: 40px; border: 0; border-radius: 9px; background: var(--bg); color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.step:disabled { opacity: 0.35; cursor: default; }
+.stepper output { min-width: 64px; text-align: center; font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* fields */
+.fields { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.l { font-weight: 700; font-size: 15px; line-height: 1.6; }
+.optional { color: var(--muted); font-weight: 400; }
+input[type="text"], input[type="tel"], select, textarea {
+  width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.5;
+}
+textarea { min-height: 88px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.chip input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.renew { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%; flex: 0 1 auto; }
+.renew .chip { flex: none; }
+input.prev { flex: none; width: 100px; font-variant-numeric: tabular-nums; text-align: center; min-height: 44px; padding: 6px 8px; border-radius: 999px; font-size: 15px; }
+input.prev::placeholder { direction: rtl; text-align: center; }
+.group { padding-top: 20px; margin-top: 20px; border-top: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.card > h2 + .group { margin-top: 0; padding-top: 0; border-top: 0; }
+.gh { font-size: 16px; font-weight: 800; line-height: 1.6; margin: 0; }
+.group.fields { display: grid; }
+.region { gap: 12px; }
+.age { display: flex; flex-direction: column; gap: 6px; }
+.age-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 15px; }
+select.num-sel { width: 96px; min-height: 46px; padding-inline: 12px 8px; font-variant-numeric: tabular-nums; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair input { min-width: 0; }
+.check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.7; min-height: 44px; padding-block: 8px; }
+.check input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 2px 0 0; border: 1.5px solid #c3cad3; border-radius: 5px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.check input::after, .creative .box::after { content: ""; width: 6px; height: 11px; border: solid #dde2e8; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.check input:checked, .creative[aria-checked="true"] .box { border-color: var(--ink); }
+.check input:checked::after, .creative[aria-checked="true"] .box::after { border-color: var(--ink); border-width: 0 2.5px 2.5px 0; }
+.check input:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.creative { text-decoration: none; color: var(--ink); }
+.creative .box { flex: none; width: 22px; height: 22px; margin-top: 2px; border: 1.5px solid #c3cad3; border-radius: 5px; display: grid; place-items: center; background: transparent; }
+.hint { color: var(--muted); font-size: 13px; line-height: 1.7; margin: -8px 0 0 0; padding-inline-start: 32px; }
+.pay { margin-top: 16px; }
+.paybox { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+.pay-warn { background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 15px; line-height: 1.7; border-radius: 10px; padding: 8px 12px; }
+.pay-rows { display: flex; flex-direction: column; gap: 8px; }
+.pay-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; line-height: 1.7; }
+.pay-row span { color: var(--muted); font-weight: 600; min-width: 78px; }
+.pay-row b { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+.copy-num { min-height: 36px; padding: 4px 14px; margin-inline-start: auto; }
+.pay-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pay-qr img { width: 150px; height: 150px; padding: 10px; background: #ffffff; border-radius: 12px; image-rendering: pixelated; box-sizing: content-box; }
+.pay-qr figcaption { color: var(--muted); font-size: 13px; }
+.pay-note { color: var(--muted); font-size: 14px; line-height: 1.8; }
+.pay-safe { font-size: 14px; font-weight: 800; line-height: 1.7; color: var(--ink); border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; }
+.pay-note b { color: var(--ink); }
+.support { width: 100%; margin-top: 14px; }
+.added-help { align-self: flex-start; margin: -4px 0 0; padding: 4px 0 4px; padding-inline-start: 32px; background: none; border: 0; font: 700 14px/1.6 var(--font); color: var(--accent); text-decoration: underline; cursor: pointer; }
+.req-row { display: flex; align-items: flex-start; gap: 10px; }
+.req-row .check { flex: 1; min-width: 0; padding-top: 8px; }
+.must { flex: none; margin-top: 8px; min-height: 36px; padding: 2px 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 800 14px/1.6 var(--font); cursor: pointer; white-space: nowrap; }
+.btn.primary.locked { opacity: .45; }
+.remain { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--muted); }
+.remain b { color: var(--accent); font-weight: 800; }
+.need { outline: 2.5px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+input.need, select.need { outline-offset: 2px; }
+.need-msg { margin: 2px 0 0; font-size: 13px; font-weight: 800; line-height: 1.6; color: var(--accent); }
+.lessons { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.lesson { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; padding: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; cursor: pointer; }
+.lesson .thumb { flex: none; width: 64px; height: 92px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+.lesson .ph { display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--accent); border: 1.5px solid var(--line); }
+.lesson .lt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lesson b { font-size: 16px; font-weight: 800; line-height: 1.6; }
+.lesson small { color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.6; }
+.vmodal { position: fixed; inset: 0; z-index: 40; background: rgba(8,11,16,.72); display: flex; align-items: flex-end; justify-content: center; }
+.vm-card { width: min(520px, 100%); max-height: 94vh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border-radius: 20px 20px 0 0; overflow: hidden; }
+.vm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1.5px solid var(--line); }
+.vm-head strong { font-size: 17px; font-weight: 800; line-height: 1.5; }
+.vm-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); }
+.vm-body video { display: block; height: min(58vh, 560px); width: auto; max-width: 100%; aspect-ratio: 9 / 16; margin: 0 auto 14px; border-radius: 12px; background: #0e1218; }
+.vm-steps ul, .vm-steps ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.vm-steps li::marker { color: var(--accent); font-weight: 700; }
+.vm-steps .fine { margin-top: 10px; }
+body.locked { overflow: hidden; }
+@media (min-width: 720px) { .vmodal { align-items: center; } .vm-card { border-radius: 20px; } .lessons { grid-template-columns: 1fr 1fr 1fr; } .lesson { flex-direction: column; text-align: center; } .lesson .thumb { width: 100%; height: 150px; } }
+.consent { margin-top: 20px; border-top: 1.5px solid var(--line); padding-top: 16px; }
+.info { margin-top: 26px; margin-bottom: 0; display: flex; flex-direction: column; gap: 12px; }
+.info p { color: var(--muted); font-size: 15px; }
+.results { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.results figure { margin: 0; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.results img { display: block; width: 100%; height: auto; }
+.results figcaption { padding: 8px 12px; font-size: 14px; color: var(--muted); }
+.acc p.ans { color: var(--muted); font-size: 15px; }
+
+.orderno { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; line-height: 1.7; color: var(--muted); margin: -6px 0 12px; }
+.orderno b { color: var(--ink); font-size: 16px; font-weight: 800; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.orderno span { font-size: 13px; font-weight: 400; }
+
+.msg { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 12px; }
+
+/* sticky send bar */
+.bar { position: sticky; bottom: 0; z-index: 5; margin-inline: -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1.5px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bar .status { flex: 1 1 100%; }
+.bar .btn.primary { flex: 1 1 auto; min-height: 52px; font-size: 17px; }
+.status { font-size: 14px; font-weight: 700; line-height: 1.7; color: var(--accent); }
+.status:empty { display: none; }
+
+/* accordions */
+.more h2 { font-size: 22px; line-height: 1.5; margin: 32px 0 14px; }
+.acc { display: flex; flex-direction: column; gap: 10px; }
+.acc details { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 0 16px; }
+.acc summary { cursor: pointer; font-weight: 700; font-size: 16px; line-height: 1.6; padding-block: 14px; }
+.acc details[open] { padding-bottom: 16px; }
+.acc ul, .acc ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.acc li::marker { color: var(--accent); font-weight: 700; }
+.en { direction: ltr; unicode-bidi: isolate; font-weight: 700; color: var(--ink); }
+.acc .btn { margin-top: 12px; }
+.fine { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.fine a { color: var(--ink); font-weight: 700; }
+
+.icon-btn { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+
+footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 20px 32px; color: var(--muted); font-size: 14px; line-height: 1.7; display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; }
+
+@media (min-width: 400px) {
+  .picked { grid-template-columns: 1fr 1fr 1.5fr; }
+  .stat:last-child { grid-column: auto; }
+}
+@media (min-width: 720px) {
+  .card { padding: 28px; border-radius: 20px; }
+  .card > h2 { font-size: 22px; }
+  .hero { padding-block: 36px 32px; }
+  .lead { font-size: 17px; }
+  .strip li { flex-direction: row; justify-content: center; gap: 8px; padding: 12px 10px; font-size: 14px; }
+  .strip span span { display: inline; }
+  .top { padding-block: 32px 24px; }
+}
+@media (min-width: 560px) {
+  .fields { grid-template-columns: 1fr 1fr; }
+  .field.full, .check.full { grid-column: 1 / -1; }
+  .fields > .field:not(.full) { justify-content: flex-end; }
+  .group.fields { grid-template-columns: 1fr; }
+  .results { grid-template-columns: 1fr 1fr; }
+  .opt-row { font-size: 15.5px; }
+}
+@media (max-width: 719px) {
+  .card { padding: 22px 18px; margin-bottom: 20px; }
+  .card > h2 { font-size: 22px; margin-bottom: 18px; }
+  .l { font-size: 16px; font-weight: 800; }
+  .field { gap: 10px; }
+  .fields { gap: 22px; }
+  .group { padding-top: 26px; margin-top: 26px; border-top-width: 2px; gap: 14px; }
+  .gh { font-size: 17px; }
+  .chips { gap: 10px; }
+  .hint, .note, .days-text small, .stat small, .lesson small, .orderno span, .pay-qr figcaption, .need-msg { font-size: 14px; }
+  .hint { margin-top: -6px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><img src="logo.png" alt="" width="56" height="56" decoding="async"></div>
+      <div class="brand-text">
+        <p class="brand-name" id="brandName"></p>
+        <p class="brand-sub"><span id="brandSub"></span><span class="since" id="tagline"></span></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>روّج إعلانك على <em>فيسبوك وانستغرام.</em></h1>
+      <p class="lead">اختر الباقة، عبّي الطلب بدقيقة، ونكمل معك على واتساب.</p>
+      <ul class="strip">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span>ما نطلب</span> <span>كلمة السر</span></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span><span>تشوف الإعلان</span> <span>قبل النشر</span></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span><span>السعر مكتوب</span> <span>قبل الدفع</span></span></li>
+      </ul>
+      <div class="works" id="works" hidden></div>
+    </div>
+
+    <form id="order" novalidate autocomplete="off">
+      <section class="card">
+        <h2><span class="num">1</span>اختر الباقة</h2>
+        <div class="dd" id="dd">
+          <button type="button" class="dd-btn" id="ddBtn" aria-expanded="false" aria-controls="ddPanel">
+            <span id="ddLabel"><span class="ph">اختر مبلغ الترويج</span></span><i class="chev" aria-hidden="true"></i>
+          </button>
+          <div class="dd-panel" id="ddPanel" hidden>
+            <div class="dd-head" aria-hidden="true"><span>المبلغ</span><span>المدة</span><span>الظهور التقديري (ألف)</span></div>
+            <div class="dd-list" id="ddList" role="radiogroup" aria-label="باقات الترويج"></div>
+          </div>
+        </div>
+        <div class="picked" id="picked" hidden>
+          <div class="stat"><small>المبلغ</small><strong id="pPrice"></strong></div>
+          <div class="stat"><small>المدة</small><strong id="pDays"></strong></div>
+          <div class="stat"><small>الظهور التقديري</small><strong id="pViews"></strong></div>
+        </div>
+        <div class="days-pick" id="daysPick" hidden>
+          <div class="days-text">
+            <span class="l" id="daysLabel">مدة الإعلان</span>
+            <small>تكدر تقلل الأيام بنفس المبلغ</small>
+          </div>
+          <div class="stepper" role="group" aria-labelledby="daysLabel">
+            <button type="button" class="step" id="daysPlus" aria-label="زيادة يوم">+</button>
+            <output id="daysOut" aria-live="polite"></output>
+            <button type="button" class="step" id="daysMinus" aria-label="تقليل يوم">−</button>
+          </div>
+        </div>
+        <p class="note" id="pkgNote"></p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>معلوماتك</h2>
+        <div class="fields">
+          <div class="field full" role="group" aria-labelledby="kindLabel">
+            <span class="l" id="kindLabel">نوع الطلب</span>
+            <div class="chips" id="kinds">
+              <input type="text" id="f-prev" maxlength="12" class="prev" dir="ltr" inputmode="numeric" placeholder="رقم طلبك" aria-label="رقم طلبك السابق (اختياري)" hidden>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="l" for="f-name">اسمك</label>
+            <input type="text" id="f-name" maxlength="40" placeholder="مثال: أحمد">
+          </div>
+          <div class="field">
+            <label class="l" for="f-phone">رقم الواتساب مالتك</label>
+            <input type="tel" id="f-phone" maxlength="20" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="07xxxxxxxxx" style="text-align:right">
+          </div>
+          <div class="field">
+            <label class="l" for="f-page">اسم صفحتك (البيج)</label>
+            <input type="text" id="f-page" maxlength="80">
+          </div>
+          <div class="field">
+            <label class="l" for="f-link">رابط الصفحة أو المنشور المراد ترويجه</label>
+            <input type="text" id="f-link" maxlength="300" inputmode="url" dir="ltr" placeholder="https://">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span>تفاصيل الترويج</h2>
+
+        <div class="group">
+          <h3 class="gh">المنطقة</h3>
+          <div class="fields region">
+            <div class="field">
+              <label class="l" for="f-gov">المحافظة</label>
+            <select id="f-gov">
+              <option value="">اختر</option>
+              <option>كل العراق</option>
+              <option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option>
+              <option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>الأنبار</option>
+              <option>ديالى</option><option>صلاح الدين</option><option>بابل</option><option>كربلاء</option>
+              <option>النجف</option><option>القادسية</option><option>واسط</option><option>ميسان</option>
+              <option>ذي قار</option><option>المثنى</option>
+            </select>
+            </div>
+            <div class="field" id="scopeField" hidden>
+              <label class="l" for="f-scope">نطاق الترويج</label>
+              <select id="f-scope">
+                <option>المحافظة كاملة</option>
+                <option>مركز المحافظة</option>
+                <option value="district">قضاء أو ناحية</option>
+              </select>
+            </div>
+            <div class="field full" id="districtField" hidden>
+              <label class="l" for="f-district">اسم القضاء أو الناحية</label>
+              <input type="text" id="f-district" maxlength="40" placeholder="مثال: الصويرة">
+            </div>
+          </div>
+        </div>
+
+        <div class="group" role="group" aria-labelledby="goalLabel">
+          <h3 class="gh" id="goalLabel">الهدف من الإعلان</h3>
+          <div class="chips" id="goals"></div>
+        </div>
+
+        <div class="group" role="group" aria-labelledby="genderLabel">
+          <h3 class="gh" id="genderLabel">الجمهور</h3>
+          <div class="chips" id="genders"></div>
+          <div class="age">
+            <span class="l">العمر <span class="optional">(اختياري)</span></span>
+            <div class="age-row">
+              <label for="f-age-from">من</label>
+              <select id="f-age-from" class="num-sel" dir="ltr"><option value="">الكل</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option value="65">65+</option></select>
+              <label for="f-age-to">إلى</label>
+              <select id="f-age-to" class="num-sel" dir="ltr"><option value="">الكل</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option><option>61</option><option>62</option><option>63</option><option>64</option><option value="65">65+</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="group fields">
+          <div class="field full">
+            <a class="check creative" id="creative" href="#order" target="_blank" rel="noopener" role="checkbox" aria-checked="false">
+              <span class="box" aria-hidden="true"></span>
+              <span>ما عندي إعلان جاهز، أحتاج تصوير أو تصميم</span>
+            </a>
+          </div>
+          <div class="field full">
+            <label class="l" for="f-notes">ملاحظات <span class="optional">(اختياري)</span></label>
+            <textarea id="f-notes" maxlength="300" placeholder="أي تفصيل تريد نعرفه"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">4</span>رسالتك على واتساب</h2>
+        <p class="orderno" id="orderRow" hidden>رقم طلبك <b id="orderNo"></b> <span>احتفظ بيه للمراجعة</span></p>
+        <div class="msg" id="msg"></div>
+        <button class="btn small" type="button" id="copy">نسخ الرسالة</button>
+        <div class="group pay" role="group" aria-labelledby="payLabel">
+          <h3 class="gh" id="payLabel">طريقة الدفع <span class="optional">(اختياري)</span></h3>
+          <div class="chips" id="pays"></div>
+          <div class="paybox" id="payBox" hidden>
+            <p class="pay-warn">ادفع بعد ما نأكد طلبك على واتساب</p>
+            <div class="pay-rows">
+              <div class="pay-row"><span>المبلغ</span><b id="payAmount"></b></div>
+              <div class="pay-row"><span>الاسم</span><b id="payName"></b></div>
+              <div class="pay-row"><span id="payNumLabel"></span><b id="payNum" dir="ltr"></b><button type="button" class="btn small copy-num" id="payCopy">نسخ</button></div>
+            </div>
+            <figure class="pay-qr" id="payQr" hidden>
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAAAAABcFtGpAAADQElEQVR42u3dbVIDIQwA0MTx/leOB7AjlI+V7r78tLWtb0iHCISsEL3xhQAWLFiwYMFCAAsWLFiwYCGABQsWrHvG9+8f5bIXr8ZrNv5Lm90vv/nTG1nSEBYsWLAELFiwYN2k3OmvR8aqlMYz69W755JyZfbDG1nSEBYsWLAELFiwDp/B98/Lt+wQz+6lj2s+/NfyGmaH1SFvJA19Z8GCBQuWgAXro7HqWeXODq3+KiQbv17S0HcWLFgCFixYsGCFBYvrorpn6GlkSUNYsAQsWLBgwYIllpY7tWxTT39lU8s+UxlZ0hAWLFgCFixYsGAddLzgog/yfcYfXn+fQWn9cHcrLWkICxYsWLAELFiwjqkJ6iNKj3LCQhrCErBgwYIFC5aIWNYSql49szmtrsb71N6eT7nrDosceDgnC5s6rQSThrBgwYIFS8CCBevwK/v6Tzv0FymTaw+5d2mjjCxpCAsWLFgCFixYsOJh+7MuP83w3gmLkU5b7xdGRpY0hAULFiwBCxasOHt/Vg5clf3GM3PDDD/nNmUZWdIQFixYsAQsWLBgxY1bQuXI4kF0P966xqNGLvx4+biWUNIQFixYAhYsWLDisQfK+6fYLx+vkSpl9g6LWn35341HVklD31mwYMESsGDBgvW0cqexDtC/AypHJt45t/0rh5ZbjCxpCAsWLFgCFixY9+iAG8sWNDYch47Joxy5tgNunLZ4IA1hwYIlYMGCBQtWaAk13o22DryiXEsoaQgLFiwBCxYsWLBu+J/1D7mhfNn9hWN12amrO9IQloAFCxYsWLBETLeEmiyH6h+6ZlXM9e81sqQhLFiwYAlYsGB98BnpzY1nW/PuWjYZr6NGVp3W5FcawoIFC5aABQsWrGd3wF235ye7K591F/HNnFc3sqQhLFiwYAlYsGDBemL/rIipTlvx92XjY1f2xUBlk0aWNIQFCxYsAQsWLDP4txYP+u/NyKt3RBlZsGDBggVLwIIF62OwJo8C1N5fqsPKnf/VyrlLRBYd65CGvrNgwYIFS8CCBSvOXrDYfGB5ZvvP0kMhthxJQ1iwYMESsGDBghXusDCyBCxYsGDBgiVgwYIFCxYsAQsWLFj3ix+XLIx0s83M5AAAAABJRU5ErkJggg==" alt="باركود الدفع بسوبر كي" width="150" height="150">
+              <figcaption>امسح الباركود من تطبيق سوبر كي</figcaption>
+            </figure>
+            <p class="pay-safe">هذا الرقم الوحيد لاستلام الدفع، وأي رقم ثاني مو تابع إلنا.</p>
+            <p class="pay-note">اكتب رقم طلبك <b id="payOrder" dir="auto"></b> بملاحظة التحويل، وابعث صورة الوصل بنفس محادثة الواتساب.</p>
+          </div>
+        </div>
+        <div class="req-row consent">
+          <label class="check" for="f-added">
+            <input type="checkbox" id="f-added">
+            <span>أضفت حساب <span class="en">Ihab Isam</span> معلن على صفحتي.</span>
+          </label>
+          <button type="button" class="must" id="addedHelp" data-lesson="add" aria-label="مهم: شاهد شرح إضافة حسابنا معلن">▶ مهم</button>
+        </div>
+        <label class="check" for="f-consent">
+          <input type="checkbox" id="f-consent">
+          <span>قرأت سياسات ميتا وأعرف أن أرقام الظهور تقديرية.</span>
+        </label>
+      </section>
+
+      <div class="bar">
+        <p class="remain" id="remain">كمّل الخطوات حتى يتفعّل الإرسال، باقي <b id="remainN"></b></p>
+        <div class="status" id="status" role="status"></div>
+        <a class="btn primary" id="send" href="#order" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>
+      </div>
+    </form>
+
+    <section class="more" id="resultsSec" hidden>
+      <h2>نتائج حملاتنا</h2>
+      <div class="results" id="results"></div>
+    </section>
+
+    <section class="more" id="lessons">
+      <h2>فيديوهات تعليمية</h2>
+      <div class="lessons">
+        <button type="button" class="lesson" data-lesson="add">
+          <img src="guide-poster.jpg" alt="" class="thumb">
+          <span class="lt"><b>شلون تضيفنا معلنين على صفحتك</b><small>فيديو مع الخطوات</small></span>
+        </button>
+        <button type="button" class="lesson" data-lesson="wa">
+          <span class="thumb ph" aria-hidden="true" style="font-size:15px">خطوات</span>
+          <span class="lt"><b>شلون تربط واتساب الأعمال بصفحتك</b><small>خطوات مكتوبة، والفيديو قريباً</small></span>
+        </button>
+        <button type="button" class="lesson" data-lesson="policy">
+          <span class="thumb ph" aria-hidden="true">!</span>
+          <span class="lt"><b>سياسات ميتا: شنو يرفض الإعلان</b><small>ملخص قصير</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="more" id="faqSec" hidden>
+      <h2>أسئلة شائعة</h2>
+      <div class="acc" id="faq"></div>
+    </section>
+
+    <div hidden>
+      <div id="guide-page">
+          <ol>
+            <li>بدّل من حسابك الشخصي إلى صفحتك.</li>
+            <li>لوحة معلومات النشاط التجاري ← الإعدادات.</li>
+            <li>إعداد الصفحة ← الوصول إلى الصفحة.</li>
+            <li>إضافة شخص جديد ← التالي.</li>
+            <li>ابحث عن <strong class="en" id="adminAcc">Ihab Isam</strong> واختار أول اسم.</li>
+            <li>فعّل كل الخيارات ← منح صلاحية الوصول.</li>
+            <li>اكتب كلمة سرك بنفسك واضغط تأكيد. كلمة السر لا ترسلها لأي أحد، حتى إلنا.</li>
+          </ol>
+          
+        </div>
+      <div id="guide-wa">
+          <ol>
+            <li>رقمك لازم يكون على تطبيق <span class="en">WhatsApp Business</span>.</li>
+            <li>صفحتك بفيسبوك، ثم الإعدادات، ثم <span class="en">Linked accounts</span>.</li>
+            <li>اختر واتساب واكتب رقمك مع رمز الدولة.</li>
+            <li>اكتب رمز التأكيد اللي يوصلك على واتساب.</li>
+          </ol>
+          
+        </div>
+      <div id="policy">
+          <ul>
+            <li>اسم أو شعار شركة ثانية بدون حق، أو بضاعة مقلدة، أو موسيقى غير مرخصة.</li>
+            <li>إعلان طبي أو تجميلي يضمن نتيجة. صور قبل وبعد مقيدة حسب نوع الخدمة.</li>
+            <li>مخاطبة المشاهد بصفاته، مثل "وزنك زايد؟".</li>
+            <li>القبول أو الرفض قرار ميتا، وإحنا نجهز الإعلان حسب قواعدها.</li>
+          </ul>
+          <p class="fine">النص الرسمي: <a href="https://transparency.meta.com/policies/ad-standards/" target="_blank" rel="noopener">معايير إعلانات ميتا</a></p>
+        </div>
+    </div>
+  </main>
+
+  <section class="card info" id="info" hidden>
+    <div id="payRow" hidden><span class="l">طرق الدفع</span><p id="payText"></p></div>
+    <div id="hoursRow" hidden><span class="l">أوقات الدوام</span><p id="hoursText"></p></div>
+    <div id="addrRow" hidden><span class="l">عنوان المكتب</span><p id="addrText"></p></div>
+    <a class="btn" id="mapBtn" href="#info" target="_blank" rel="noopener" hidden>موقع المكتب على خرائط جوجل</a>
+  </section>
+
+
+
+  <div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-labelledby="vmTitle" hidden>
+    <div class="vm-card">
+      <div class="vm-head">
+        <strong id="vmTitle"></strong>
+        <button type="button" class="icon-btn" id="vmClose" aria-label="سد الشرح">&times;</button>
+      </div>
+      <div class="vm-body">
+        <video id="vmVideo" controls playsinline preload="none" hidden></video>
+        <div id="vmSteps" class="vm-steps"></div>
+        <a class="btn support" href="https://wa.me/9647809955555?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%88%D8%A7%D8%AC%D9%87%D8%AA%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A8%D8%A5%D8%B6%D8%A7%D9%81%D8%AA%D9%83%D9%85%20%D9%85%D8%B9%D9%84%D9%86%D9%8A%D9%86%20%D8%B9%D9%84%D9%89%20%D8%B5%D9%81%D8%AD%D8%AA%D9%8A" target="_blank" rel="noopener">واجهت مشكلة؟ راسل الدعم</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span id="footBrand"></span>
+    <span>الرد يكون عبر واتساب</span>
+    <a id="insta" href="#" target="_blank" rel="noopener" hidden>أعمالنا على انستغرام</a>
+  </footer>
+</div>
+
+<script>
+/* ===== الإعدادات: عدّل هنا فقط ===== */
+const CONFIG = {
+  brand: "إيهاب الخزرجي",
+  brandSub: "للإعلانات الممولة",
+  tagline: "منذ 2012",
+  whatsapp: "9647809955555",        // واتساب المكتب: طلبات الترويج
+  creativeWhatsapp: "9647813977970", // واتساب قسم التصوير والتصميم
+  storeUrl: "https://script.google.com/macros/s/AKfycbzqVDPHW5rrLLxrRsusCs_13s1N8rHXN1eMM4S1-H0ki04hZfCkwRPkCDWY1hkhEVBJag/exec", // رابط مخزن الطلبات (Google Apps Script). فارغ = رقم مؤقت بدون تسجيل
+  instagram: "",     // رابط انستغرام (اختياري)
+  adminAccount: "Ihab Isam",  // اسم حساب المكتب اللي يضيفه الزبون كمعلن
+  works: [],         // أعمالك: [{ title: "...", url: "https://..." }]
+  videos: { page: "", whatsapp: "" },
+  payment: "",       // طرق الدفع، مثال: "زين كاش، أو نقداً في المكتب"
+  hours: "",         // أوقات الدوام
+  address: "",       // عنوان المكتب
+  mapsUrl: "",       // رابط موقع المكتب على خرائط جوجل
+  results: [],       // نتائج الحملات: [{ src: "results/1.jpg", caption: "..." }]
+  faq: [
+    { q: "هل تحتاجون كلمة السر مالتي؟", a: "لا. تضيفنا على صفحتك بصلاحية وصول تقتصر على مهام محددة، مو تحكم كامل، وتكدر تشيل الصلاحية بأي وقت." },
+    { q: "شنو أحتاج قبل الترويج؟", a: "صفحة على فيسبوك أو حساب انستغرام، وتضيفنا معلنين عليها. وإذا تريد الرسائل توصلك على واتساب، تربط واتساب الأعمال بالصفحة. الشرح بقسم الفيديوهات التعليمية بأسفل هذي الصفحة." },
+    { q: "هل أرقام الظهور مضمونة؟", a: "لا. الأرقام تقديرية، والعدد الفعلي تحدده ميتا حسب الإعلان والجمهور والمنافسة." },
+    { q: "متى يظهر الإعلان؟", a: "بعد تأكيد الطلب نرسل الإعلان لمراجعة ميتا، ويبدأ بالظهور بعد موافقتها." }
+  ],
+  platforms: "فيسبوك وانستغرام",
+  // المبلغ بالألف دينار، عدد الأيام، الظهور بالألف (من، إلى)
+  packages: [
+    { price: 35,  days: 7,   from: 10.9, to: 25.8 },
+    { price: 50,  days: 12,  from: 13.5, to: 28 },
+    { price: 75,  days: 17,  from: 15.1, to: 30.3 },
+    { price: 125, days: 22,  from: 16.5, to: 34.1 },
+    { price: 150, days: 30,  from: 19.8, to: 41.6 },
+    { price: 200, days: 35,  from: 22.9, to: 48.9 },
+    { price: 300, days: 45,  from: 30.5, to: 55.3 },
+    { price: 400, days: 55,  from: 35.4, to: 60.1 },
+    { price: 600, days: 60,  from: 44.9, to: 68.3 },
+    { price: 700, days: 100, from: 50.1, to: 70 },
+    { price: 900, days: 200, from: 55.2, to: 80 }
+  ],
+  goals: ["زيارة الصفحة الشخصية", "إرسال رسالة", "اتصال", "تفاعلات"],
+  genders: ["الكل", "رجال", "نساء"],
+  payName: "ايهاب عصام",
+  payments: [
+    { label: "سوبر كي", numLabel: "رقم سوبر كي", number: "07809955555", qr: true },
+    { label: "تحويل لحساب كي كارد", numLabel: "رقم الحساب", number: "2691224642" }
+  ],
+  kinds: ["أول مرة وياكم", "تجديد حملة سابقة"]
+};
+/* ===================================== */
+
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function daysText(n) { return n + (n >= 3 && n <= 10 ? " أيام" : " يوم"); }
+  function priceText(p) { return p.price + " ألف"; }
+  function viewsShort(p) { return p.from + " – " + p.to + " ألف"; }
+  function viewsLong(p) { return "من " + p.from + " إلى " + p.to + " ألف"; }
+
+  $("#brandName").textContent = CONFIG.brand;
+  $("#footBrand").textContent = CONFIG.brand + " " + CONFIG.brandSub;
+  $("#brandSub").textContent = CONFIG.brandSub;
+  $("#tagline").textContent = CONFIG.tagline;
+  if (!CONFIG.tagline) $("#tagline").hidden = true;
+  document.title = "طلب إعلان | " + CONFIG.brand + " " + CONFIG.brandSub;
+  $("#pkgNote").textContent = "الظهور على " + CONFIG.platforms + " داخل العراق. الأرقام تقديرية وتحددها ميتا حسب الإعلان والجمهور.";
+  if (CONFIG.instagram) { var ig = $("#insta"); ig.href = CONFIG.instagram; ig.hidden = false; }
+  if (CONFIG.adminAccount) $("#adminAcc").textContent = CONFIG.adminAccount;
+  [["#vidWa", CONFIG.videos.whatsapp]].forEach(function (v) {
+    if (v[1]) { var a = $(v[0]); a.href = v[1]; a.hidden = false; }
+  });
+  if (CONFIG.works.length) {
+    var wb = $("#works"); wb.hidden = false;
+    CONFIG.works.forEach(function (w) {
+      var a = el("a", "btn small", w.title); a.href = w.url; a.target = "_blank"; a.rel = "noopener"; wb.appendChild(a);
+    });
+  }
+
+  /* ===== زر الرجوع بالموبايل: يسد النافذة أو القائمة المفتوحة بدل ما يطلع من الصفحة ===== */
+  var navOpen = null;
+  function navPush(closeFn) { navOpen = closeFn; try { history.pushState({ ihm: 1 }, ""); } catch (err) {} }
+  function navDone() { if (!navOpen) return; navOpen = null; if (history.state && history.state.ihm) history.back(); }
+  window.addEventListener("popstate", function () {
+    if (navOpen && !(history.state && history.state.ihm)) { var c = navOpen; navOpen = null; c(); }
+  });
+
+  /* package dropdown */
+  var ddBtn = $("#ddBtn"), ddPanel = $("#ddPanel"), ddList = $("#ddList"), ddLabel = $("#ddLabel");
+  CONFIG.packages.forEach(function (p, i) {
+    var label = el("label", "opt");
+    var input = el("input"); input.type = "radio"; input.name = "pkg"; input.value = String(i); input.id = "pkg-" + i;
+    input.setAttribute("aria-label", priceText(p) + " دينار، " + daysText(p.days) + "، ظهور تقديري " + viewsLong(p));
+    var row = el("div", "opt-row");
+    row.append(el("b", "", priceText(p)), el("span", "", daysText(p.days)), el("span", "", p.from + " – " + p.to));
+    label.append(input, row);
+    ddList.appendChild(label);
+  });
+
+  function openDd(open) {
+    if (open === ddPanel.hidden) { if (open) navPush(function () { openDd(false); }); else if (navOpen) navDone(); }
+    ddPanel.hidden = !open;
+    ddBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      var cur = ddList.querySelector("input:checked") || ddList.querySelector("input");
+      if (cur) cur.focus({ preventScroll: true });
+    }
+  }
+  function closeDd(focusBtn) { openDd(false); if (focusBtn) ddBtn.focus({ preventScroll: true }); }
+  ddBtn.addEventListener("click", function () { openDd(ddPanel.hidden); });
+  ddList.addEventListener("pointerup", function (e) {
+    if (e.target.closest(".opt")) setTimeout(function () { closeDd(false); }, 120);
+  });
+  ddList.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (e.target.type === "radio") { e.target.checked = true; refresh(); } closeDd(true); }
+    else if (e.key === "Escape") { closeDd(true); }
+  });
+  document.addEventListener("pointerdown", function (e) {
+    if (!ddPanel.hidden && !e.target.closest("#dd")) closeDd(false);
+  });
+
+  /* goals */
+  var goalBox = $("#goals");
+  CONFIG.goals.forEach(function (g, i) {
+    var wrap = el("label", "chip");
+    var cb = el("input"); cb.type = "radio"; cb.name = "goal"; cb.value = g; cb.id = "goal-" + i;
+    wrap.append(cb, el("span", "", g));
+    goalBox.appendChild(wrap);
+  });
+
+  var kindBox = $("#kinds");
+  CONFIG.kinds.forEach(function (k, i) {
+    var wrap = el("label", "chip");
+    var rb = el("input"); rb.type = "radio"; rb.name = "kind"; rb.value = k; rb.id = "kind-" + i;
+    wrap.append(rb, el("span", "", k));
+    if (i === 1) {
+      var renew = el("div", "renew");
+      renew.append(wrap, $("#f-prev"));
+      kindBox.appendChild(renew);
+    } else kindBox.insertBefore(wrap, $("#f-prev"));
+  });
+
+  /* رقم الطلب: تسلسلي من مخزن الطلبات (IH-101)، وإذا المخزن ما رد خلال 6 ثواني رقم مؤقت (IH-T7K2) */
+  var orderNo = "";
+  var NO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function tempNo() { var t = "IH-T"; for (var i = 0; i < 3; i++) t += NO_CHARS.charAt(Math.floor(Math.random() * NO_CHARS.length)); return t; }
+  function showOrderNo() {
+    $("#orderNo").textContent = orderNo; $("#orderRow").hidden = !orderNo;
+    $("#payOrder").textContent = orderNo || "اللي يطلعلك بعد الإرسال";
+  }
+
+  var payBox = $("#pays");
+  CONFIG.payments.forEach(function (pm, i) {
+    var wrap = el("label", "chip");
+    var rb = el("input"); rb.type = "radio"; rb.name = "pay"; rb.value = String(i); rb.id = "pay-" + i;
+    wrap.append(rb, el("span", "", pm.label));
+    payBox.appendChild(wrap);
+  });
+  $("#payName").textContent = CONFIG.payName;
+  showOrderNo();
+  $("#payCopy").addEventListener("click", function () {
+    var btn = this, num = $("#payNum").textContent;
+    var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = "نسخ"; }, 2000); };
+    try { navigator.clipboard.writeText(num).then(function () { done("تم النسخ"); }, function () { done("انسخه يدوياً"); }); }
+    catch (err) { done("انسخه يدوياً"); }
+  });
+
+  var genderBox = $("#genders");
+  CONFIG.genders.forEach(function (g, i) {
+    var wrap = el("label", "chip");
+    var rb = el("input"); rb.type = "radio"; rb.name = "gender"; rb.value = g; rb.id = "gender-" + i; if (i === 0) rb.checked = true;
+    wrap.append(rb, el("span", "", g));
+    genderBox.appendChild(wrap);
+  });
+
+  /* info, faq, results */
+  var anyInfo = false;
+  [["#payRow", "#payText", CONFIG.payment], ["#hoursRow", "#hoursText", CONFIG.hours], ["#addrRow", "#addrText", CONFIG.address]].forEach(function (r) {
+    if (r[2]) { $(r[0]).hidden = false; $(r[1]).textContent = r[2]; anyInfo = true; }
+  });
+  if (/^https:\/\//.test(CONFIG.mapsUrl)) { var mb = $("#mapBtn"); mb.href = CONFIG.mapsUrl; mb.hidden = false; anyInfo = true; }
+  if (anyInfo) $("#info").hidden = false;
+
+  if (CONFIG.faq.length) {
+    $("#faqSec").hidden = false;
+    CONFIG.faq.forEach(function (f) {
+      var d = el("details"); d.append(el("summary", "", f.q), el("p", "ans", f.a)); $("#faq").appendChild(d);
+    });
+  }
+  if (CONFIG.results.length) {
+    $("#resultsSec").hidden = false;
+    CONFIG.results.forEach(function (r) {
+      var fig = el("figure"), img = el("img"); img.src = r.src; img.alt = r.caption || "نتيجة حملة"; img.loading = "lazy";
+      fig.appendChild(img); if (r.caption) fig.appendChild(el("figcaption", "", r.caption));
+      $("#results").appendChild(fig);
+    });
+  }
+
+  var form = $("#order"), msgEl = $("#msg"), send = $("#send"), statusEl = $("#status");
+  /* تنظيف النص: يشيل رموز التحكم والاتجاه المخفية، ويحدد الطول */
+  function clean(v, multi) {
+    v = String(v || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "");
+    v = multi ? v.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n") : v.replace(/\s+/g, " ");
+    return v.trim();
+  }
+  function val(id) { var e = $(id); var v = clean(e.value, e.tagName === "TEXTAREA"); var mx = Number(e.getAttribute("maxlength")) || 0; return mx ? v.slice(0, mx) : v; }
+
+  var creativeOn = false, creativeEl = $("#creative");
+  function creativeText(d) {
+    var lines = ["السلام عليكم، ما عندي إعلان جاهز وأحتاج تصوير أو تصميم."];
+    if (d.name) lines.push("الاسم: " + d.name);
+    if (phoneOk(d)) lines.push("رقم الواتساب: " + ltr(d.phone));
+    if (d.page) lines.push("الصفحة: " + d.page);
+    if (d.link && linkOk(d)) lines.push("الرابط: " + d.link);
+    if (d.pkg) lines.push("باقة الترويج: " + priceText(d.pkg) + " دينار، " + daysText(d.days));
+    return lines.join("\n");
+  }
+  creativeEl.addEventListener("click", function (e) {
+    if (creativeOn) { e.preventDefault(); creativeOn = false; }
+    else {
+      creativeOn = true;
+      var num = String(CONFIG.creativeWhatsapp || "").replace(/\D/g, "");
+      if (!num) e.preventDefault();
+    }
+    creativeEl.setAttribute("aria-checked", creativeOn ? "true" : "false");
+    refresh();
+  });
+  creativeEl.addEventListener("keydown", function (e) {
+    if (e.key === " ") { e.preventDefault(); creativeEl.click(); }
+  });
+
+  function ltr(t) { return "\u2066" + t + "\u2069"; }
+
+  function region() {
+    var gov = val("#f-gov");
+    if (!gov || gov === "كل العراق") return gov;
+    var sc = $("#f-scope").value;
+    if (sc !== "district") return gov + "، " + sc;
+    var dist = val("#f-district");
+    return gov + "، " + (dist ? "قضاء أو ناحية: " + dist : "قضاء أو ناحية");
+  }
+
+  function audience() {
+    var g = form.querySelector('input[name="gender"]:checked').value;
+    var a = Number(val("#f-age-from")) || 0, b = Number(val("#f-age-to")) || 0;
+    if (a && b && a > b) { var t = a; a = b; b = t; }
+    var age = "";
+    var show = function (n) { return n >= 65 ? "65+" : String(n); };
+    if (a && b) age = "العمر من " + show(a) + " إلى " + show(b);
+    else if (a) age = "العمر من " + show(a) + " فما فوق";
+    else if (b) age = "العمر حتى " + show(b);
+    return g + "، " + (age || "كل الأعمار");
+  }
+
+  /* عدد الأيام: الزبون يكدر يقلل أيام الباقة، والمبلغ نفسه */
+  var daysFor = null, daysVal = 0;
+  function chosenDays(p) {
+    if (!p) return 0;
+    if (daysFor !== p) { daysFor = p; daysVal = p.days; }
+    daysVal = Math.min(Math.max(daysVal, 1), p.days);
+    return daysVal;
+  }
+  $("#daysMinus").addEventListener("click", function () { daysVal--; refresh(); });
+  $("#daysPlus").addEventListener("click", function () { daysVal++; refresh(); });
+
+  function data() {
+    var r = form.querySelector('input[name="pkg"]:checked');
+    var goals = [(form.querySelector('input[name="goal"]:checked') || {}).value || ""].filter(Boolean);
+    return {
+      pay: (function () { var r = form.querySelector('input[name="pay"]:checked'); return r ? CONFIG.payments[Number(r.value)] : null; })(),
+      kind: (form.querySelector('input[name="kind"]:checked') || {}).value || "", prev: val("#f-prev"),
+      pkg: r ? CONFIG.packages[Number(r.value)] : null, days: chosenDays(r ? CONFIG.packages[Number(r.value)] : null), name: val("#f-name"), phone: normPhone(val("#f-phone")), phoneRaw: val("#f-phone"), page: val("#f-page"),
+      link: normLink(val("#f-link")), linkRaw: val("#f-link"), region: region(), goals: goals.join("، "), audience: audience(),
+      creative: creativeOn, added: $("#f-added").checked, consent: $("#f-consent").checked, notes: val("#f-notes")
+    };
+  }
+
+  function build(d) {
+    var lines = ["السلام عليكم، أريد إعلان ممول:"];
+    if (orderNo) lines.push("رقم الطلب: " + ltr(orderNo));
+    if (d.kind) lines.push("نوع الطلب: " + d.kind);
+    if (d.kind === CONFIG.kinds[1] && d.prev) lines.push("رقم الطلب السابق: " + ltr(d.prev));
+    if (d.pkg) lines.push("الباقة: " + priceText(d.pkg) + " دينار، " + daysText(d.days) + (d.days < d.pkg.days ? " (بدل " + daysText(d.pkg.days) + ")" : ""));
+    if (d.name) lines.push("الاسم: " + d.name);
+    if (phoneOk(d)) lines.push("رقم الواتساب: " + ltr(d.phone));
+    if (d.page) lines.push("الصفحة: " + d.page);
+    if (d.link && linkOk(d)) lines.push("الرابط: " + d.link);
+    if (d.region) lines.push("المنطقة: " + d.region);
+    if (d.goals) lines.push("الهدف: " + d.goals);
+    if (d.audience) lines.push("الجمهور: " + d.audience);
+    if (d.creative) lines.push("أحتاج تصوير أو تصميم للإعلان");
+    if (d.pay) lines.push("طريقة الدفع: " + d.pay.label);
+    if (d.added) lines.push("أضفت حسابكم معلن: نعم");
+    if (d.notes) lines.push("ملاحظات: " + d.notes);
+    return lines.join("\n");
+  }
+
+  var LINK_RE = /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com|instagr\.am|m\.me)(\/[^\s]*)?$/i;
+  function normLink(v) { if (!v) return ""; var m = v.match(/https?:\/\/\S+/i); if (m) v = m[0]; else v = v.replace(/\s+/g, ""); if (!/^https?:\/\//i.test(v)) v = "https://" + v; return v; }
+  function linkOk(d) { return !!d.linkRaw && LINK_RE.test(d.link); }
+  function normPhone(v) {
+    if (!v) return "";
+    v = v.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+         .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+         .replace(/[^\d]/g, "");
+    if (v.indexOf("00964") === 0) v = "0" + v.slice(5);
+    else if (v.indexOf("964") === 0) v = "0" + v.slice(3);
+    else if (v.length === 10 && v.charAt(0) === "7") v = "0" + v;
+    return v;
+  }
+  function phoneOk(d) { return /^07\d{9}$/.test(d.phone || ""); }
+  var REQ = [
+    { label: "الباقة", ok: function (d) { return !!d.pkg; }, el: "#dd" },
+    { label: "الاسم", ok: function (d) { return !!d.name; }, el: "#f-name" },
+    { label: "رقم الواتساب", ok: phoneOk, el: "#f-phone", msg: "اكتب رقم عراقي صحيح يبدي بـ 07 ويتكون من 11 رقم" },
+    { label: "اسم الصفحة", ok: function (d) { return !!d.page; }, el: "#f-page" },
+    { label: "رابط الصفحة أو المنشور", ok: linkOk, el: "#f-link", msg: "الصق رابط صفحتك أو منشورك من فيسبوك أو انستغرام" },
+    { label: "الهدف من الإعلان", ok: function (d) { return !!d.goals; }, el: "#goals" },
+    { label: "إضافة حسابنا معلن على صفحتك", ok: function (d) { return d.added; }, el: ".req-row" },
+    { label: "الموافقة على سياسات ميتا", ok: function (d) { return d.consent; }, el: "label[for=f-consent]" }
+  ];
+  function missingReq(d) { return REQ.filter(function (r) { return !r.ok(d); }); }
+  function missing(d) { return missingReq(d).map(function (r) { return r.label; }); }
+  function markNeed(r) {
+    var t = $(r.el); if (!t) return;
+    t.classList.add("need");
+    var msg = t.nextElementSibling;
+    if (!msg || !msg.classList.contains("need-msg")) {
+      msg = el("p", "need-msg", r.msg || "هذا مطلوب"); t.parentNode.insertBefore(msg, t.nextSibling);
+    }
+    t.scrollIntoView({ behavior: "smooth", block: "center" });
+    var f = t.matches("input, select") ? t : t.querySelector("input, button, select");
+    if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (err) {} }, 450);
+  }
+  function clearNeeds(d) {
+    REQ.forEach(function (r) {
+      if (!r.ok(d)) return;
+      var t = $(r.el); if (!t || !t.classList.contains("need")) return;
+      t.classList.remove("need");
+      var msg = t.nextElementSibling; if (msg && msg.classList.contains("need-msg")) msg.remove();
+    });
+  }
+
+  function digits() { return String(CONFIG.whatsapp || "").replace(/\D/g, ""); }
+
+  function refresh() {
+    var gov = val("#f-gov"), hasScope = !!gov && gov !== "كل العراق";
+    $("#scopeField").hidden = !hasScope;
+    $("#f-prev").hidden = ((form.querySelector('input[name="kind"]:checked') || {}).value !== CONFIG.kinds[1]);
+    $("#districtField").hidden = !(hasScope && $("#f-scope").value === "district");
+    var d = data(), text = build(d);
+    msgEl.textContent = text;
+    $("#payBox").hidden = !d.pay;
+    if (d.pay) {
+      $("#payNumLabel").textContent = d.pay.numLabel;
+      $("#payNum").textContent = d.pay.number;
+      $("#payQr").hidden = !d.pay.qr;
+      $("#payAmount").textContent = d.pkg ? priceText(d.pkg) + " دينار" : "اختر الباقة أولاً";
+    }
+    if (d.pkg) {
+      ddLabel.textContent = priceText(d.pkg) + " دينار · " + daysText(d.days);
+      $("#pPrice").textContent = priceText(d.pkg);
+      $("#pDays").textContent = daysText(d.days);
+      $("#daysPick").hidden = false;
+      $("#daysOut").textContent = daysText(d.days);
+      $("#daysMinus").disabled = d.days <= 1;
+      $("#daysPlus").disabled = d.days >= d.pkg.days;
+      $("#pViews").textContent = viewsShort(d.pkg);
+      $("#picked").hidden = false;
+    }
+    if (statusEl.textContent.indexOf("ناقص") === 0 && !missing(d).length) statusEl.textContent = "";
+    var cnum = String(CONFIG.creativeWhatsapp || "").replace(/\D/g, "");
+    creativeEl.href = cnum ? "https://wa.me/" + cnum + "?text=" + encodeURIComponent(creativeText(d)) : "#order";
+    var num = digits();
+    var left = missing(d).length;
+    clearNeeds(d);
+    $("#remain").hidden = !left;
+    $("#remainN").textContent = String(left);
+    var ready = !!num && !left;
+    send.href = ready ? "https://wa.me/" + num + "?text=" + encodeURIComponent(text) : "#order";
+    send.classList.toggle("locked", !ready);
+  }
+
+  form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  /* مخزن الطلبات: يسجل الطلب وياخذ رقم تسلسلي. إذا ما رد خلال 6 ثواني يكمل برقم مؤقت حتى الزبون ما يعلك */
+  function payload(d, tmp) {
+    return {
+      type: "order", tmp: tmp, kind: d.kind, prev: d.kind === CONFIG.kinds[1] ? d.prev : "",
+      price: d.pkg ? d.pkg.price : 0, pkgDays: d.pkg ? d.pkg.days : 0, days: d.days || 0,
+      name: d.name, phone: d.phone, page: d.page, link: (d.link && linkOk(d)) ? d.link : "",
+      region: d.region, goal: d.goals, audience: d.audience, creative: !!d.creative,
+      pay: d.pay ? d.pay.label : "", notes: d.notes
+    };
+  }
+  function register(d, cb) {
+    var tmp = tempNo(), done = false;
+    var finish = function (no) { if (done) return; done = true; clearTimeout(timer); cb(no); };
+    var timer = setTimeout(function () { finish(tmp); }, 6000);
+    if (!CONFIG.storeUrl || !window.fetch) { finish(tmp); return; }
+    try {
+      fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload(d, tmp)) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { finish(j && j.ok && /^IH-\d{1,7}$/.test(String(j.no)) ? String(j.no) : tmp); })
+        .catch(function () { finish(tmp); });
+    } catch (err) { finish(tmp); }
+  }
+  function openWa(win) {
+    var url = "https://wa.me/" + digits() + "?text=" + encodeURIComponent(build(data()));
+    if (win && !win.closed) { try { win.opener = null; win.location.href = url; return; } catch (err) {} }
+    window.location.href = url;
+  }
+
+  var sending = false;
+  send.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (sending) return;
+    var mr = missingReq(data());
+    if (mr.length) { statusEl.textContent = ""; markNeed(mr[0]); return; }
+    if (!digits()) { statusEl.textContent = "رقم الواتساب غير مضبوط في الصفحة بعد. انسخ الرسالة وأرسلها يدوياً."; return; }
+    sending = true; send.classList.add("locked");
+    var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var win = null;
+    if (orderNo) {
+      statusEl.textContent = "إذا انفتح واتساب، اضغط إرسال هناك.";
+      openWa(coarse ? null : window.open("", "_blank")); release(); return;
+    }
+    if (!coarse) { try { win = window.open("", "_blank"); } catch (err) { win = null; } }
+    statusEl.textContent = "جاري تسجيل طلبك...";
+    register(data(), function (no) {
+      orderNo = no; showOrderNo(); refresh(); dropDraft();
+      statusEl.textContent = "رقم طلبك " + no + ". إذا انفتح واتساب، اضغط إرسال هناك.";
+      openWa(win); release();
+    });
+  });
+
+  /* عداد الزوار: زيارة وحدة لكل جلسة */
+  (function () {
+    if (!CONFIG.storeUrl || !window.fetch) return;
+    try { if (sessionStorage.getItem("ihVisit")) return; sessionStorage.setItem("ihVisit", "1"); } catch (err) {}
+    try { fetch(CONFIG.storeUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "visit" }) }).catch(function () {}); } catch (err) {}
+  })();
+
+  /* ===== حفظ الطلب بصمت: إذا طلع الزبون بالغلط ورجع يلگى معلوماته. ينمسح لما يسد المتصفح، أو بعد 30 دقيقة بلا كتابة، أو بعد الإرسال ===== */
+  var DRAFT = "ihDraft", DRAFT_TTL = 30 * 60 * 1000, draftT = 0;
+  function draftFields() { return [].slice.call(form.querySelectorAll("input, select, textarea")).filter(function (x) { return x.id && x.type !== "file"; }); }
+  function saveDraft() {
+    clearTimeout(draftT);
+    draftT = setTimeout(function () {
+      var v = {};
+      draftFields().forEach(function (x) { v[x.id] = (x.type === "checkbox" || x.type === "radio") ? x.checked : x.value; });
+      try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), v: v, days: daysVal, creative: creativeOn })); } catch (err) {}
+    }, 250);
+  }
+  function dropDraft() { clearTimeout(draftT); try { sessionStorage.removeItem(DRAFT); } catch (err) {} }
+  (function () {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch (err) {}
+    if (!d || !d.v || Date.now() - d.t > DRAFT_TTL) { dropDraft(); return; }
+    draftFields().forEach(function (x) {
+      if (!(x.id in d.v)) return;
+      if (x.type === "checkbox" || x.type === "radio") x.checked = !!d.v[x.id]; else x.value = d.v[x.id];
+    });
+    var r = form.querySelector('input[name="pkg"]:checked');
+    if (r) { daysFor = CONFIG.packages[Number(r.value)]; daysVal = Number(d.days) || daysFor.days; }
+    if (d.creative) { creativeOn = true; creativeEl.setAttribute("aria-checked", "true"); }
+  })();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  ["daysMinus", "daysPlus", "creative"].forEach(function (id) { $("#" + id).addEventListener("click", saveDraft); });
+
+  $("#copy").addEventListener("click", function () {
+    var text = build(data());
+    var fail = function () { statusEl.textContent = "ما كدرنا ننسخ. حدد الرسالة وانسخها يدوياً."; };
+    try { navigator.clipboard.writeText(text).then(function () { statusEl.textContent = "تم نسخ الرسالة."; }, fail); }
+    catch (err) { fail(); }
+  });
+
+  refresh();
+
+  /* ===== نافذة الشرح ===== */
+  var LESSONS = {
+    add: { title: "شلون تضيفنا معلنين على صفحتك", video: "guide.mp4", poster: "guide-poster.jpg", steps: "#guide-page" },
+    wa: { title: "شلون تربط واتساب الأعمال بصفحتك", steps: "#guide-wa" },
+    policy: { title: "سياسات ميتا: شنو يرفض الإعلان", steps: "#policy" }
+  };
+  var vm = $("#vmodal"), vmVideo = $("#vmVideo"), vmOpener = null;
+  function openLesson(k) {
+    var L = LESSONS[k]; if (!L) return;
+    vmOpener = document.activeElement;
+    $("#vmTitle").textContent = L.title;
+    if (L.video) { vmVideo.hidden = false; if (vmVideo.getAttribute("src") !== L.video) { vmVideo.src = L.video; vmVideo.poster = L.poster || ""; } }
+    else { vmVideo.hidden = true; vmVideo.pause(); }
+    var st = $("#vmSteps"); st.textContent = "";
+    var src = document.querySelector(L.steps);
+    if (src) Array.prototype.forEach.call(src.children, function (c) { st.appendChild(c.cloneNode(true)); });
+    if (vm.hidden) navPush(shutLesson);
+    vm.hidden = false; document.body.classList.add("locked");
+    $("#vmClose").focus({ preventScroll: true });
+  }
+  function shutLesson() {
+    if (vm.hidden) return;
+    vmVideo.pause(); vm.hidden = true; document.body.classList.remove("locked");
+    if (vmOpener && vmOpener.focus) vmOpener.focus({ preventScroll: true });
+  }
+  function closeLesson() { if (vm.hidden) return; shutLesson(); navDone(); }
+  document.querySelectorAll("[data-lesson]").forEach(function (b) {
+    b.addEventListener("click", function () { openLesson(b.getAttribute("data-lesson")); });
+  });
+  $("#vmClose").addEventListener("click", closeLesson);
+  vm.addEventListener("click", function (e) { if (e.target === vm) closeLesson(); });
+  document.addEventListener("keydown", function (e) {
+    if (vm.hidden) return;
+    if (e.key === "Escape") { closeLesson(); return; }
+    if (e.key === "Tab") {
+      var f = [].slice.call(vm.querySelectorAll("button, a[href], video[controls]")).filter(function (x) { return !x.hidden && x.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!vm.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
