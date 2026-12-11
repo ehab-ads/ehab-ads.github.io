@@ -56,9 +56,12 @@ button, input, select, textarea { font-family: inherit; }
 .brand-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.7; }
 .since { color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: 800; line-height: 1.85; }
 
-.hero { padding-block: 24px 24px; }
-.hero h1 { font-size: clamp(28px, 8vw, 46px); line-height: 1.4; }
+.hero { padding-block: 20px 24px; }
+.hero h1 { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.5; }
 .hero h1 em { font-style: normal; color: var(--accent); }
+.hero h1 .end { white-space: nowrap; }
+.hero h1 .logos { display: inline-flex; align-items: center; gap: 0.3em; margin-inline-start: 0.4em; vertical-align: -0.2em; }
+.hero h1 .logos svg { width: 1.15em; height: 1.15em; display: block; }
 .lead { color: var(--muted); margin-top: 10px; font-size: 16px; line-height: 1.8; max-width: 34em; text-wrap: balance; }
 .strip { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .strip li { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.6; }
@@ -256,7 +259,7 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
 @media (min-width: 720px) {
   .card { padding: 28px; border-radius: 20px; }
   .card > h2 { font-size: 22px; }
-  .hero { padding-block: 36px 32px; }
+  .hero { padding-block: 28px 32px; }
   .lead { font-size: 17px; }
   .strip li { flex-direction: row; justify-content: center; gap: 8px; padding: 12px 10px; font-size: 14px; }
   .strip span span { display: inline; }
@@ -300,7 +303,7 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
 
   <main>
     <div class="hero">
-      <h1>روّج إعلانك على <em>فيسبوك وانستغرام.</em></h1>
+      <h1>روّج إعلانك على <em>فيسبوك <span class="end">وانستغرام.<span class="logos" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.6 15.5l.5-3.5h-3.4V9.8c0-1 .5-1.9 2-1.9h1.5V5s-1.4-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V12h-3v3.5h3v8.4h4.3v-8.4z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="#E4405F" stroke-width="2.2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.1" fill="#E4405F" stroke="none"/></svg></span></span></em></h1>
       <p class="lead">اختر الباقة، عبّي الطلب بدقيقة، ونكمل معك على واتساب.</p>
       <ul class="strip">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span>ما نطلب</span> <span>كلمة السر</span></span></li>
@@ -567,6 +570,7 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
   <footer>
     <span id="footBrand"></span>
     <span>الرد يكون عبر واتساب</span>
+    <span>تم تنفيذ الموقع بواسطة: <span class="en">SAM SAAD</span></span>
     <a id="insta" href="#" target="_blank" rel="noopener" hidden>أعمالنا على انستغرام</a>
   </footer>
 </div>
