@@ -161,12 +161,10 @@ select.num-sel { width: 96px; min-height: 46px; padding-inline: 12px 8px; font-v
 .pair input { min-width: 0; }
 .check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.7; min-height: 44px; padding-block: 8px; }
 .check input { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 2px 0 0; border: 1.5px solid #c3cad3; border-radius: 5px; background: transparent; display: grid; place-items: center; cursor: pointer; }
-.check input::after, .creative .box::after { content: ""; width: 6px; height: 11px; border: solid #dde2e8; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-.check input:checked, .creative[aria-checked="true"] .box { border-color: var(--ink); }
-.check input:checked::after, .creative[aria-checked="true"] .box::after { border-color: var(--ink); border-width: 0 2.5px 2.5px 0; }
+.check input::after { content: ""; width: 6px; height: 11px; border: solid #dde2e8; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.check input:checked { border-color: var(--ink); }
+.check input:checked::after { border-color: var(--ink); border-width: 0 2.5px 2.5px 0; }
 .check input:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
-.creative { text-decoration: none; color: var(--ink); }
-.creative .box { flex: none; width: 22px; height: 22px; margin-top: 2px; border: 1.5px solid #c3cad3; border-radius: 5px; display: grid; place-items: center; background: transparent; }
 .hint { color: var(--muted); font-size: 13px; line-height: 1.7; margin: -8px 0 0 0; padding-inline-start: 32px; }
 .pay { margin-top: 16px; }
 .paybox { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
@@ -432,12 +430,6 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
 
         <div class="group fields">
           <div class="field full">
-            <a class="check creative" id="creative" href="#order" target="_blank" rel="noopener" role="checkbox" aria-checked="false">
-              <span class="box" aria-hidden="true"></span>
-              <span>ما عندي إعلان جاهز، أحتاج تصوير أو تصميم</span>
-            </a>
-          </div>
-          <div class="field full">
             <label class="l" for="f-notes">ملاحظات <span class="optional">(اختياري)</span></label>
             <textarea id="f-notes" maxlength="300" placeholder="أي تفصيل تريد نعرفه"></textarea>
           </div>
@@ -586,7 +578,6 @@ const CONFIG = {
   brandSub: "للإعلانات الممولة",
   tagline: "منذ 2012",
   whatsapp: "9647809955555",        // واتساب المكتب: طلبات الترويج
-  creativeWhatsapp: "9647813977970", // واتساب قسم التصوير والتصميم
   storeUrl: "https://script.google.com/macros/s/AKfycbxzdcfB3hbxT-voUnCjxifODb5L1KiREv1dKRDets7ZNXrOEB4GEPnvUIotY1FrvAE/exec",
   shortBase: "https://ehab-ads.github.io/l/?k=", // الرابط المختصر لمنشور الزبون برسالة الواتساب // رابط مخزن الطلبات (Google Apps Script). فارغ = رقم مؤقت بدون تسجيل
   instagram: "",     // رابط انستغرام (اختياري)
@@ -786,30 +777,6 @@ const CONFIG = {
   }
   function val(id) { var e = $(id); var v = clean(e.value, e.tagName === "TEXTAREA"); var mx = Number(e.getAttribute("maxlength")) || 0; return mx ? v.slice(0, mx) : v; }
 
-  var creativeOn = false, creativeEl = $("#creative");
-  function creativeText(d) {
-    var lines = ["السلام عليكم، ما عندي إعلان جاهز وأحتاج تصوير أو تصميم."];
-    if (d.name) lines.push("الاسم: " + d.name);
-    if (phoneOk(d)) lines.push("رقم الواتساب: " + ltr(d.phone));
-    if (d.page) lines.push("الصفحة: " + d.page);
-    if (d.link && linkOk(d)) lines.push("الرابط: " + d.link);
-    if (d.pkg) lines.push("باقة الترويج: " + priceText(d.pkg) + " دينار، " + daysText(d.days));
-    return lines.join("\n");
-  }
-  creativeEl.addEventListener("click", function (e) {
-    if (creativeOn) { e.preventDefault(); creativeOn = false; }
-    else {
-      creativeOn = true;
-      var num = String(CONFIG.creativeWhatsapp || "").replace(/\D/g, "");
-      if (!num) e.preventDefault();
-    }
-    creativeEl.setAttribute("aria-checked", creativeOn ? "true" : "false");
-    refresh();
-  });
-  creativeEl.addEventListener("keydown", function (e) {
-    if (e.key === " ") { e.preventDefault(); creativeEl.click(); }
-  });
-
   function ltr(t) { return "\u2066" + t + "\u2069"; }
 
   function region() {
@@ -852,7 +819,7 @@ const CONFIG = {
       kind: (form.querySelector('input[name="kind"]:checked') || {}).value || "", prev: val("#f-prev"),
       pkg: r ? CONFIG.packages[Number(r.value)] : null, days: chosenDays(r ? CONFIG.packages[Number(r.value)] : null), name: val("#f-name"), phone: normPhone(val("#f-phone")), phoneRaw: val("#f-phone"), page: val("#f-page"),
       link: normLink(val("#f-link")), linkRaw: val("#f-link"), region: region(), goals: goals.join("، "), audience: audience(),
-      creative: creativeOn, added: $("#f-added").checked, consent: $("#f-consent").checked, notes: val("#f-notes")
+      creative: false, added: $("#f-added").checked, consent: $("#f-consent").checked, notes: val("#f-notes")
     };
   }
 
@@ -868,7 +835,6 @@ const CONFIG = {
     if (d.region) lines.push("المنطقة: " + d.region);
     if (d.goals) lines.push("الهدف: " + d.goals);
     if (d.audience) lines.push("الجمهور: " + d.audience);
-    if (d.creative) lines.push("أحتاج تصوير أو تصميم للإعلان");
     if (d.pay) lines.push("طريقة الدفع: " + d.pay.label);
     if (d.added) lines.push("أضفت حسابكم معلن: نعم");
     if (d.notes) lines.push("ملاحظات: " + d.notes);
@@ -960,8 +926,6 @@ const CONFIG = {
       $("#picked").hidden = false;
     }
     if (statusEl.textContent.indexOf("ناقص") === 0 && !missing(d).length) statusEl.textContent = "";
-    var cnum = String(CONFIG.creativeWhatsapp || "").replace(/\D/g, "");
-    creativeEl.href = cnum ? "https://wa.me/" + cnum + "?text=" + encodeURIComponent(creativeText(d)) : "#order";
     var num = digits();
     var left = missing(d).length;
     clearNeeds(d);
@@ -1047,7 +1011,7 @@ const CONFIG = {
     draftT = setTimeout(function () {
       var v = {};
       draftFields().forEach(function (x) { v[x.id] = (x.type === "checkbox" || x.type === "radio") ? x.checked : x.value; });
-      try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), v: v, days: daysVal, creative: creativeOn })); } catch (err) {}
+      try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), v: v, days: daysVal })); } catch (err) {}
     }, 250);
   }
   function dropDraft() { clearTimeout(draftT); try { sessionStorage.removeItem(DRAFT); } catch (err) {} }
@@ -1061,11 +1025,10 @@ const CONFIG = {
     });
     var r = form.querySelector('input[name="pkg"]:checked');
     if (r) { daysFor = CONFIG.packages[Number(r.value)]; daysVal = Number(d.days) || daysFor.days; }
-    if (d.creative) { creativeOn = true; creativeEl.setAttribute("aria-checked", "true"); }
   })();
   form.addEventListener("input", saveDraft);
   form.addEventListener("change", saveDraft);
-  ["daysMinus", "daysPlus", "creative"].forEach(function (id) { $("#" + id).addEventListener("click", saveDraft); });
+  ["daysMinus", "daysPlus"].forEach(function (id) { $("#" + id).addEventListener("click", saveDraft); });
 
   $("#copy").addEventListener("click", function () {
     var text = build(data());
