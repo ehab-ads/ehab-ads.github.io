@@ -587,7 +587,8 @@ const CONFIG = {
   tagline: "منذ 2012",
   whatsapp: "9647809955555",        // واتساب المكتب: طلبات الترويج
   creativeWhatsapp: "9647813977970", // واتساب قسم التصوير والتصميم
-  storeUrl: "https://script.google.com/macros/s/AKfycbxzdcfB3hbxT-voUnCjxifODb5L1KiREv1dKRDets7ZNXrOEB4GEPnvUIotY1FrvAE/exec", // رابط مخزن الطلبات (Google Apps Script). فارغ = رقم مؤقت بدون تسجيل
+  storeUrl: "https://script.google.com/macros/s/AKfycbxzdcfB3hbxT-voUnCjxifODb5L1KiREv1dKRDets7ZNXrOEB4GEPnvUIotY1FrvAE/exec",
+  shortBase: "https://ehab-ads.github.io/l/?k=", // الرابط المختصر لمنشور الزبون برسالة الواتساب // رابط مخزن الطلبات (Google Apps Script). فارغ = رقم مؤقت بدون تسجيل
   instagram: "",     // رابط انستغرام (اختياري)
   adminAccount: "Ihab Isam",  // اسم حساب المكتب اللي يضيفه الزبون كمعلن
   works: [],         // أعمالك: [{ title: "...", url: "https://..." }]
@@ -721,7 +722,7 @@ const CONFIG = {
   });
 
   /* رقم الطلب: تسلسلي من مخزن الطلبات (IH-101)، وإذا المخزن ما رد خلال 6 ثواني رقم مؤقت (IH-T7K2) */
-  var orderNo = "";
+  var orderNo = "", linkKey = "", linkFor = "";   // رمز الرابط المختصر، ولأي رابط انعطى
   var NO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   function tempNo() { var t = "IH-T"; for (var i = 0; i < 3; i++) t += NO_CHARS.charAt(Math.floor(Math.random() * NO_CHARS.length)); return t; }
   function showOrderNo() {
@@ -864,7 +865,6 @@ const CONFIG = {
     if (d.name) lines.push("الاسم: " + d.name);
     if (phoneOk(d)) lines.push("رقم الواتساب: " + ltr(d.phone));
     if (d.page) lines.push("الصفحة: " + d.page);
-    if (d.link && linkOk(d)) lines.push("الرابط: " + d.link);
     if (d.region) lines.push("المنطقة: " + d.region);
     if (d.goals) lines.push("الهدف: " + d.goals);
     if (d.audience) lines.push("الجمهور: " + d.audience);
@@ -872,11 +872,22 @@ const CONFIG = {
     if (d.pay) lines.push("طريقة الدفع: " + d.pay.label);
     if (d.added) lines.push("أضفت حسابكم معلن: نعم");
     if (d.notes) lines.push("ملاحظات: " + d.notes);
+    if (d.link && linkOk(d)) lines.push("الرابط: " + (linkKey && linkFor === d.link && CONFIG.shortBase ? CONFIG.shortBase + linkKey : d.link));
     return lines.join("\n");
   }
 
   var LINK_RE = /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com|instagr\.am|m\.me)(\/[^\s]*)?$/i;
-  function normLink(v) { if (!v) return ""; var m = v.match(/https?:\/\/\S+/i); if (m) v = m[0]; else v = v.replace(/\s+/g, ""); if (!/^https?:\/\//i.test(v)) v = "https://" + v; return v; }
+  function normLink(v) { if (!v) return ""; var m = v.match(/https?:\/\/\S+/i); if (m) v = m[0]; else v = v.replace(/\s+/g, ""); if (!/^https?:\/\//i.test(v)) v = "https://" + v; return tidyLink(v); }
+  /* يشيل أجزاء التتبع من رابط فيسبوك وانستغرام، والرابط يبقى يفتح نفس المنشور */
+  var TRACK_RE = /^(mibextid|rdid|share_url|sfnsn|ref|refsrc|_rdr|__cft__.*|__tn__|igsh|igshid|utm_.*|fbclid|paipv|eav|wtsid)$/i;
+  function tidyLink(v) {
+    var q = v.indexOf("?"); if (q < 0) return v.replace(/^(https?:\/\/)(m|mbasic|web)\.facebook\.com/i, "$1www.facebook.com");
+    var base = v.slice(0, q), hash = "", rest = v.slice(q + 1), h = rest.indexOf("#");
+    if (h > -1) { hash = rest.slice(h); rest = rest.slice(0, h); }
+    var keep = rest.split("&").filter(function (kv) { var k = kv.split("=")[0]; try { k = decodeURIComponent(k); } catch (err) {} return k && !TRACK_RE.test(k); });
+    base = base.replace(/^(https?:\/\/)(m|mbasic|web)\.facebook\.com/i, "$1www.facebook.com");
+    return base + (keep.length ? "?" + keep.join("&") : "") + hash;
+  }
   function linkOk(d) { return !!d.linkRaw && LINK_RE.test(d.link); }
   function normPhone(v) {
     if (!v) return "";
@@ -983,7 +994,11 @@ const CONFIG = {
     try {
       fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload(d, tmp)) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { finish(j && j.ok && /^IH-\d{1,7}$/.test(String(j.no)) ? String(j.no) : tmp); })
+        .then(function (j) {
+          var good = j && j.ok && /^IH-\d{1,7}$/.test(String(j.no));
+          if (good && /^[A-Za-z0-9]{6}$/.test(String(j.key || ""))) { linkKey = String(j.key); linkFor = d.link; }
+          finish(good ? String(j.no) : tmp);
+        })
         .catch(function () { finish(tmp); });
     } catch (err) { finish(tmp); }
   }
