@@ -13,7 +13,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>طلب إعلان</title>
+<title>طلب إعلان | إيهاب الخزرجي للإعلانات الممولة</title>
+<meta name="description" content="روّج إعلانك على فيسبوك وانستغرام. اختر الباقة، عبّي الطلب بدقيقة، ونكمل معك على واتساب.">
+<link rel="canonical" href="https://ehab-ads.github.io/">
+<!-- بطاقة المشاركة: الشكل اللي يطلع لما ينرسل الرابط بواتساب أو فيسبوك -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:site_name" content="إيهاب الخزرجي للإعلانات الممولة">
+<meta property="og:title" content="إيهاب الخزرجي للإعلانات الممولة">
+<meta property="og:description" content="روّج إعلانك على فيسبوك وانستغرام. اختر الباقة، عبّي الطلب بدقيقة، ونكمل معك على واتساب.">
+<meta property="og:url" content="https://ehab-ads.github.io/">
+<meta property="og:image" content="https://ehab-ads.github.io/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="إيهاب الخزرجي للإعلانات الممولة، منذ 2012">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -954,21 +969,34 @@ const CONFIG = {
       pay: d.pay ? d.pay.label : "", notes: d.notes
     };
   }
+  /* مفتاح سري لكل طلب: بيه يعرف المخزن إن هذا تعديل على نفس الطلب، فيحدّث سطره بدل ما يبقى على القديم */
+  var orderKey = "", sentSnap = "", sentPage = "", sentLink = "";
+  function newKey() {
+    var a = new Uint8Array(16), t = "";
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 16; j++) t += ("0" + a[j].toString(16)).slice(-2);
+    return t;
+  }
+  function snap(d) { return JSON.stringify(payload(d, "")); }
+  /* صفحة ثانية أو منشور ثاني = طلب جديد برقم جديد، حتى ما ينمسح الطلب الأول */
+  function otherOrder(d) { return d.page !== sentPage || d.link !== sentLink; }
   function register(d, cb) {
     var tmp = tempNo(), done = false;
-    var finish = function (no) { if (done) return; done = true; clearTimeout(timer); cb(no); };
-    var timer = setTimeout(function () { finish(tmp); }, 6000);
-    if (!CONFIG.storeUrl || !window.fetch) { finish(tmp); return; }
+    var finish = function (no, saved) { if (done) return; done = true; clearTimeout(timer); cb(no, saved); };
+    var timer = setTimeout(function () { finish(tmp, false); }, 6000);
+    if (!CONFIG.storeUrl || !window.fetch) { finish(tmp, false); return; }
     try {
-      fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload(d, tmp)) })
+      var body = payload(d, tmp); body.ekey = orderKey;
+      fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
-          var good = j && j.ok && /^IH-\d{1,7}$/.test(String(j.no));
+          var good = !!(j && j.ok && /^IH-\d{1,7}$/.test(String(j.no)));
           if (good && /^[A-Za-z0-9]{6}$/.test(String(j.key || ""))) { linkKey = String(j.key); linkFor = d.link; }
-          finish(good ? String(j.no) : tmp);
+          finish(good ? String(j.no) : tmp, good);
         })
-        .catch(function () { finish(tmp); });
-    } catch (err) { finish(tmp); }
+        .catch(function () { finish(tmp, false); });
+    } catch (err) { finish(tmp, false); }
   }
   function openWa(win) {
     var url = "https://wa.me/" + digits() + "?text=" + encodeURIComponent(build(data()));
@@ -987,15 +1015,19 @@ const CONFIG = {
     var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
     var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     var win = null;
-    if (orderNo) {
+    var d = data(), now = snap(d);
+    if (orderNo && now === sentSnap) {
       statusEl.textContent = "إذا انفتح واتساب، اضغط إرسال هناك.";
       openWa(coarse ? null : window.open("", "_blank")); release(); return;
     }
     if (!coarse) { try { win = window.open("", "_blank"); } catch (err) { win = null; } }
-    statusEl.textContent = "جاري تسجيل طلبك...";
-    register(data(), function (no) {
-      orderNo = no; showOrderNo(); refresh(); dropDraft();
-      statusEl.textContent = "رقم طلبك " + no + ". إذا انفتح واتساب، اضغط إرسال هناك.";
+    var edit = !!orderNo && !otherOrder(d);
+    if (!edit) orderKey = newKey();
+    statusEl.textContent = edit ? "جاري حفظ التعديل..." : "جاري تسجيل طلبك...";
+    register(d, function (no, saved) {
+      if (!edit || saved) { orderNo = no; sentSnap = now; sentPage = d.page; sentLink = d.link; }
+      showOrderNo(); refresh(); dropDraft();
+      statusEl.textContent = "رقم طلبك " + orderNo + ". إذا انفتح واتساب، اضغط إرسال هناك.";
       openWa(win); release();
     });
   });
