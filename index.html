@@ -1005,14 +1005,10 @@ const CONFIG = {
         .catch(function () { finish(tmp, false); });
     } catch (err) { finish(tmp, false); }
   }
-  function isCoarse() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
   function openWa(win) {
     var num = digits(), text = encodeURIComponent(build(data()));
     var url = "https://wa.me/" + num + "?text=" + text;
     if (win && !win.closed) { try { win.opener = null; win.location.href = url; return; } catch (err) {} }
-    /* بالموبايل يفتح تطبيق واتساب مباشرة وصفحة الطلب تبقى بمكانها.
-       إذا ما انفتح، زر «فتح واتساب مرة ثانية» يفتحه بالرابط العادي. */
-    if (isCoarse()) { window.location.href = "whatsapp://send?phone=" + num + "&text=" + text; return; }
     window.location.href = url;
   }
 
@@ -1025,14 +1021,14 @@ const CONFIG = {
     if (!digits()) { statusEl.textContent = "رقم الواتساب غير مضبوط في الصفحة بعد. انسخ الرسالة وأرسلها يدوياً."; return; }
     sending = true; send.classList.add("locked");
     var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
-    var coarse = isCoarse();
     var win = null;
     var d = data(), now = snap(d);
     if (orderNo && now === sentSnap) {
       statusEl.textContent = "إذا انفتح واتساب، اضغط إرسال هناك.";
-      openWa(coarse ? null : window.open("", "_blank")); release(); return;
+      openWa(window.open("", "_blank")); release(); return;
     }
-    if (!coarse) { try { win = window.open("", "_blank"); } catch (err) { win = null; } }
+    /* رابط wa.me بتبويب جديد: الموبايل يسأل الزبون واتساب لو واتساب الأعمال، وصفحة الطلب تبقى بتبويبها */
+    try { win = window.open("", "_blank"); } catch (err) { win = null; }
     var edit = !!orderNo && !otherOrder(d);
     if (!edit) orderKey = newKey();
     statusEl.textContent = edit ? "جاري حفظ التعديل..." : "جاري تسجيل طلبك...";
