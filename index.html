@@ -249,6 +249,8 @@ body.locked { overflow: hidden; }
 .bar .btn.primary { flex: 1 1 auto; min-height: 52px; font-size: 17px; }
 .status { font-size: 14px; font-weight: 700; line-height: 1.7; color: var(--accent); }
 .status:empty { display: none; }
+.wa-again { flex: 1 1 100%; text-align: center; font-size: 15px; font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; padding-block: 4px; }
+.wa-again[hidden] { display: none; }
 
 /* accordions */
 .more h2 { font-size: 22px; line-height: 1.5; margin: 32px 0 14px; }
@@ -494,6 +496,7 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
         <p class="remain" id="remain">كمّل الخطوات حتى يتفعّل الإرسال، باقي <b id="remainN"></b></p>
         <div class="status" id="status" role="status"></div>
         <a class="btn primary" id="send" href="#order" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>
+        <a class="wa-again" id="waAgain" href="#order" target="_blank" rel="noopener" hidden>فتح واتساب مرة ثانية</a>
       </div>
     </form>
 
@@ -787,7 +790,7 @@ const CONFIG = {
     });
   }
 
-  var form = $("#order"), msgEl = $("#msg"), send = $("#send"), statusEl = $("#status");
+  var form = $("#order"), msgEl = $("#msg"), send = $("#send"), statusEl = $("#status"), waAgain = $("#waAgain");
   /* تنظيف النص: يشيل رموز التحكم والاتجاه المخفية، ويحدد الطول */
   function clean(v, multi) {
     v = String(v || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "");
@@ -953,6 +956,10 @@ const CONFIG = {
     var ready = !!num && !left;
     send.href = ready ? "https://wa.me/" + num + "?text=" + encodeURIComponent(text) : "#order";
     send.classList.toggle("locked", !ready);
+    /* «فتح واتساب مرة ثانية» يبقى بس إذا الطلب المرسل ما تغيّر */
+    var again = !!orderNo && ready && snap(d) === sentSnap;
+    waAgain.hidden = !again;
+    if (again) waAgain.href = send.href;
   }
 
   form.addEventListener("input", refresh);
@@ -998,9 +1005,14 @@ const CONFIG = {
         .catch(function () { finish(tmp, false); });
     } catch (err) { finish(tmp, false); }
   }
+  function isCoarse() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
   function openWa(win) {
-    var url = "https://wa.me/" + digits() + "?text=" + encodeURIComponent(build(data()));
+    var num = digits(), text = encodeURIComponent(build(data()));
+    var url = "https://wa.me/" + num + "?text=" + text;
     if (win && !win.closed) { try { win.opener = null; win.location.href = url; return; } catch (err) {} }
+    /* بالموبايل يفتح تطبيق واتساب مباشرة وصفحة الطلب تبقى بمكانها.
+       إذا ما انفتح، زر «فتح واتساب مرة ثانية» يفتحه بالرابط العادي. */
+    if (isCoarse()) { window.location.href = "whatsapp://send?phone=" + num + "&text=" + text; return; }
     window.location.href = url;
   }
 
@@ -1013,7 +1025,7 @@ const CONFIG = {
     if (!digits()) { statusEl.textContent = "رقم الواتساب غير مضبوط في الصفحة بعد. انسخ الرسالة وأرسلها يدوياً."; return; }
     sending = true; send.classList.add("locked");
     var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
-    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var coarse = isCoarse();
     var win = null;
     var d = data(), now = snap(d);
     if (orderNo && now === sentSnap) {
@@ -1027,7 +1039,7 @@ const CONFIG = {
     register(d, function (no, saved) {
       if (!edit || saved) { orderNo = no; sentSnap = now; sentPage = d.page; sentLink = d.link; }
       showOrderNo(); refresh(); dropDraft();
-      statusEl.textContent = "رقم طلبك " + orderNo + ". إذا انفتح واتساب، اضغط إرسال هناك.";
+      statusEl.textContent = "انسجل طلبك رقم " + orderNo + ". اضغط إرسال بواتساب حتى يوصلنا.";
       openWa(win); release();
     });
   });
