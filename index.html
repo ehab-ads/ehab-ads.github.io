@@ -129,6 +129,14 @@ button, input, select, textarea { font-family: inherit; }
 .opt input:checked + .opt-row { background: var(--accent-soft); box-shadow: inset -4px 0 0 var(--accent); }
 .opt input:checked + .opt-row span { color: var(--ink); }
 .opt input:focus-visible + .opt-row { outline: 3px solid var(--accent); outline-offset: -3px; }
+.opt-row span.views { direction: ltr; text-align: right; }
+.dd-group { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.6; }
+.dd-group:first-child { border-top: 0; }
+.tier { flex: none; display: inline-block; border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 800; line-height: 1.9; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.tier.super { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.opt.super input:checked + .opt-row { box-shadow: inset 0 0 0 1.5px var(--accent), inset -4px 0 0 var(--accent); }
+.dd-btn.super { border-color: var(--accent); background: var(--accent-soft); }
+#ddLabel { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .picked { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .stat { background: var(--bg); border-radius: 12px; padding: 10px 8px; text-align: center; min-width: 0; }
@@ -344,14 +352,14 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
             <span id="ddLabel"><span class="ph">اختر مبلغ الترويج</span></span><i class="chev" aria-hidden="true"></i>
           </button>
           <div class="dd-panel" id="ddPanel" hidden>
-            <div class="dd-head" aria-hidden="true"><span>المبلغ</span><span>المدة</span><span>الظهور التقديري (ألف)</span></div>
+            <div class="dd-head" aria-hidden="true"><span>المبلغ</span><span>المدة</span><span>المشاهدات</span></div>
             <div class="dd-list" id="ddList" role="radiogroup" aria-label="باقات الترويج"></div>
           </div>
         </div>
         <div class="picked" id="picked" hidden>
           <div class="stat"><small>المبلغ</small><strong id="pPrice"></strong></div>
           <div class="stat"><small>المدة</small><strong id="pDays"></strong></div>
-          <div class="stat"><small>الظهور التقديري</small><strong id="pViews"></strong></div>
+          <div class="stat"><small>المشاهدات</small><strong id="pViews" dir="ltr"></strong></div>
         </div>
         <div class="days-pick" id="daysPick" hidden>
           <div class="days-text">
@@ -619,7 +627,12 @@ const CONFIG = {
   ],
   platforms: "فيسبوك وانستغرام",
   // المبلغ بالألف دينار، عدد الأيام، الظهور بالألف (من، إلى)
+  superFrom: 35,                     // من هذا المبلغ وفوق: باقات سوبر (ظهور أقوى وأوسع)
   packages: [
+    { price: 10,  days: 3,   from: 1,    to: 2 },
+    { price: 15,  days: 5,   from: 3.3,  to: 5 },
+    { price: 20,  days: 6,   from: 4.1,  to: 9.7 },
+    { price: 25,  days: 10,  from: 5.6,  to: 11.2 },
     { price: 35,  days: 7,   from: 10.9, to: 25.8 },
     { price: 50,  days: 12,  from: 13.5, to: 28 },
     { price: 75,  days: 17,  from: 15.1, to: 30.3 },
@@ -649,8 +662,11 @@ const CONFIG = {
 
   function daysText(n) { return n + (n >= 3 && n <= 10 ? " أيام" : " يوم"); }
   function priceText(p) { return p.price + " ألف"; }
-  function viewsShort(p) { return p.from + " – " + p.to + " ألف"; }
-  function viewsLong(p) { return "من " + p.from + " إلى " + p.to + " ألف"; }
+  function fullNum(x) { return Math.round(x * 1000).toLocaleString("en-US"); }
+  function viewsShort(p) { return fullNum(p.from) + " – " + fullNum(p.to); }
+  function viewsLong(p) { return "من " + fullNum(p.from) + " إلى " + fullNum(p.to) + " مشاهدة"; }
+  function isSuper(p) { return p.price >= CONFIG.superFrom; }
+  function tierName(p) { return isSuper(p) ? "سوبر" : "عادية"; }
 
   $("#brandName").textContent = CONFIG.brand;
   $("#footBrand").textContent = CONFIG.brand + " " + CONFIG.brandSub;
@@ -681,12 +697,19 @@ const CONFIG = {
 
   /* package dropdown */
   var ddBtn = $("#ddBtn"), ddPanel = $("#ddPanel"), ddList = $("#ddList"), ddLabel = $("#ddLabel");
+  var lastTier = "";
   CONFIG.packages.forEach(function (p, i) {
-    var label = el("label", "opt");
-    var input = el("input"); input.type = "radio"; input.name = "pkg"; input.value = String(i); input.id = "pkg-" + i;
-    input.setAttribute("aria-label", priceText(p) + " دينار، " + daysText(p.days) + "، ظهور تقديري " + viewsLong(p));
+    if (tierName(p) !== lastTier) {
+      lastTier = tierName(p);
+      var gh = el("div", "dd-group"); gh.setAttribute("role", "presentation");
+      gh.append(el("span", "tier" + (isSuper(p) ? " super" : ""), lastTier), el("span", "", isSuper(p) ? "ظهور أقوى وأوسع" : "الباقات العادية"));
+      ddList.appendChild(gh);
+    }
+    var label = el("label", "opt" + (isSuper(p) ? " super" : ""));
+    var input = el("input"); input.type = "radio"; input.name = "pkg"; input.value = String(i); input.id = "pkg-p" + p.price;
+    input.setAttribute("aria-label", "باقة " + tierName(p) + "، " + priceText(p) + " دينار، " + daysText(p.days) + "، " + viewsLong(p));
     var row = el("div", "opt-row");
-    row.append(el("b", "", priceText(p)), el("span", "", daysText(p.days)), el("span", "", p.from + " – " + p.to));
+    row.append(el("b", "", priceText(p)), el("span", "", daysText(p.days)), el("span", "views", viewsShort(p)));
     label.append(input, row);
     ddList.appendChild(label);
   });
@@ -850,7 +873,7 @@ const CONFIG = {
     if (orderNo) lines.push("رقم الطلب: " + ltr(orderNo));
     if (d.kind) lines.push("نوع الطلب: " + d.kind);
     if (d.kind === CONFIG.kinds[1] && d.prev) lines.push("رقم الطلب السابق: " + ltr(d.prev));
-    if (d.pkg) lines.push("الباقة: " + priceText(d.pkg) + " دينار، " + daysText(d.days) + (d.days < d.pkg.days ? " (بدل " + daysText(d.pkg.days) + ")" : ""));
+    if (d.pkg) lines.push("الباقة: " + priceText(d.pkg) + " دينار، " + daysText(d.days) + (d.days < d.pkg.days ? " (بدل " + daysText(d.pkg.days) + ")" : "") + " (" + tierName(d.pkg) + ")");
     if (d.name) lines.push("الاسم: " + d.name);
     if (phoneOk(d)) lines.push("رقم الواتساب: " + ltr(d.phone));
     if (d.page) lines.push("الصفحة: " + d.page);
@@ -937,7 +960,9 @@ const CONFIG = {
       $("#payAmount").textContent = d.pkg ? priceText(d.pkg) + " دينار" : "اختر الباقة أولاً";
     }
     if (d.pkg) {
-      ddLabel.textContent = priceText(d.pkg) + " دينار · " + daysText(d.days);
+      ddLabel.textContent = "";
+      ddLabel.append(el("span", "", priceText(d.pkg) + " دينار · " + daysText(d.days)), el("span", "tier" + (isSuper(d.pkg) ? " super" : ""), tierName(d.pkg)));
+      ddBtn.classList.toggle("super", isSuper(d.pkg));
       $("#pPrice").textContent = priceText(d.pkg);
       $("#pDays").textContent = daysText(d.days);
       $("#daysPick").hidden = false;
