@@ -43,6 +43,7 @@
   --accent: #d92d20;
   --on-accent: #ffffff;
   --accent-soft: #fbe6e4;
+  --step-ink: #9e1f15;               /* لون عناوين الخطوات 1-4 */
   --font: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
   color-scheme: light;
 }
@@ -103,8 +104,8 @@ button, input, select, textarea { font-family: inherit; }
 .btn.small { min-height: 40px; font-size: 14px; padding: 6px 14px; }
 
 .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 16px; margin-bottom: 16px; }
-.card > h2 { font-size: 20px; line-height: 1.5; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-.num { flex: none; min-width: 26px; text-align: center; font-size: 13px; font-weight: 800; background: var(--ink); color: var(--bg); border-radius: 7px; padding: 0 7px; line-height: 26px; }
+.card > h2 { font-size: 20px; line-height: 1.5; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; color: var(--step-ink); }
+.num { flex: none; min-width: 26px; text-align: center; font-size: 13px; font-weight: 800; background: var(--accent-soft); color: var(--accent); border-radius: 7px; padding: 0 7px; line-height: 26px; }
 
 /* package dropdown */
 .dd { position: relative; }
