@@ -206,11 +206,14 @@ select.num-sel { width: 96px; min-height: 46px; padding-inline: 12px 8px; font-v
 .req-row .check { flex: 1; min-width: 0; padding-top: 8px; }
 .must { flex: none; margin-top: 8px; min-height: 36px; padding: 2px 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 800 14px/1.6 var(--font); cursor: pointer; white-space: nowrap; }
 .btn.primary.locked { opacity: .45; }
-.remain { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.6; color: var(--muted); }
-.remain b { color: var(--accent); font-weight: 800; }
+/* الأحمر للحقل الناقص بس، والحقل اللي ينكتب بيه إطاره غامق */
+.field input:focus-visible, .age-row select:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--ink); }
+.field input.need, .field select.need { outline: 2.5px solid var(--accent); }
 .need { outline: 2.5px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
 input.need, select.need { outline-offset: 2px; }
 .need-msg { margin: 2px 0 0; font-size: 13px; font-weight: 800; line-height: 1.6; color: var(--accent); }
+.dd + .need-msg, .req-row + .need-msg, .check + .need-msg { margin-top: 11px; }
+.req-row + .need-msg { margin-bottom: 11px; }
 .lessons { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .lesson { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; padding: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; cursor: pointer; }
 .lesson .thumb { flex: none; width: 64px; height: 92px; border-radius: 10px; object-fit: cover; background: var(--bg); }
@@ -287,10 +290,14 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
 @media (min-width: 560px) {
   .fields { grid-template-columns: 1fr 1fr; }
   .field.full, .check.full { grid-column: 1 / -1; }
-  .fields > .field:not(.full) { justify-content: flex-end; }
+  .fields > .field:not(.full) { justify-content: flex-start; }   /* من فوق: لما تطلع «مطلوب» تحت حقل، اللي جنبه يبقى بمكانه */
   .group.fields { grid-template-columns: 1fr; }
   .results { grid-template-columns: 1fr 1fr; }
   .opt-row { font-size: 15.5px; }
+}
+/* بهذا العرض عنوان الرابط ينزل سطرين، فعنوان اسم الصفحة ياخذ نفس الارتفاع حتى يبقون على خط واحد */
+@media (min-width: 560px) and (max-width: 639px) {
+  label[for="f-page"], label[for="f-link"] { min-height: 3.2em; display: flex; align-items: flex-end; }
 }
 @media (max-width: 719px) {
   .card { padding: 22px 18px; margin-bottom: 20px; }
@@ -495,7 +502,6 @@ footer { margin-top: 32px; border-top: 1.5px solid var(--line); padding-block: 2
       </section>
 
       <div class="bar">
-        <p class="remain" id="remain">كمّل الخطوات حتى يتفعّل الإرسال، باقي <b id="remainN"></b></p>
         <div class="status" id="status" role="status"></div>
         <a class="btn primary" id="send" href="#order" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>
         <a class="wa-again" id="waAgain" href="#order" target="_blank" rel="noopener" hidden>فتح واتساب مرة ثانية</a>
@@ -917,32 +923,54 @@ const CONFIG = {
   var REQ = [
     { label: "الباقة", ok: function (d) { return !!d.pkg; }, el: "#dd" },
     { label: "الاسم", ok: function (d) { return !!d.name; }, el: "#f-name" },
-    { label: "رقم الواتساب", ok: phoneOk, el: "#f-phone", msg: "اكتب رقم عراقي صحيح يبدي بـ 07 ويتكون من 11 رقم" },
+    { label: "رقم الواتساب", ok: phoneOk, el: "#f-phone", raw: "phoneRaw", bad: "اكتب رقم عراقي صحيح يبدي بـ 07 ويتكون من 11 رقم" },
     { label: "اسم الصفحة", ok: function (d) { return !!d.page; }, el: "#f-page" },
-    { label: "رابط الصفحة أو المنشور", ok: linkOk, el: "#f-link", msg: "الصق رابط صفحتك أو منشورك من فيسبوك أو انستغرام" },
-    { label: "المحافظة", ok: function (d) { return !!d.gov; }, el: "#f-gov", msg: "اختر المحافظة، أو كل العراق" },
-    { label: "اسم القضاء أو الناحية", ok: function (d) { return d.districtOk; }, el: "#f-district", msg: "اكتب اسم القضاء أو الناحية" },
+    { label: "رابط الصفحة أو المنشور", ok: linkOk, el: "#f-link", raw: "linkRaw", bad: "الصق رابط صفحتك أو منشورك من فيسبوك أو انستغرام" },
+    { label: "المحافظة", ok: function (d) { return !!d.gov; }, el: "#f-gov" },
+    { label: "اسم القضاء أو الناحية", ok: function (d) { return d.districtOk; }, el: "#f-district" },
     { label: "الهدف من الإعلان", ok: function (d) { return !!d.goals; }, el: "#goals" },
     { label: "إضافة حسابنا معلن على صفحتك", ok: function (d) { return d.added; }, el: ".req-row" },
     { label: "الموافقة على سياسات ميتا", ok: function (d) { return d.consent; }, el: "label[for=f-consent]" }
   ];
   function missingReq(d) { return REQ.filter(function (r) { return !r.ok(d); }); }
   function missing(d) { return missingReq(d).map(function (r) { return r.label; }); }
-  function markNeed(r) {
+  /* فارغ = «مطلوب»، ومكتوب بس غلط = توضيح الغلط */
+  function needText(r, d) { return r.bad && d[r.raw] ? r.bad : "مطلوب"; }
+  function markNeed(r, d) {
     var t = $(r.el); if (!t) return;
     t.classList.add("need");
     var msg = t.nextElementSibling;
     if (!msg || !msg.classList.contains("need-msg")) {
-      msg = el("p", "need-msg", r.msg || "هذا مطلوب"); t.parentNode.insertBefore(msg, t.nextSibling);
+      msg = el("p", "need-msg"); msg.setAttribute("role", "alert"); t.parentNode.insertBefore(msg, t.nextSibling);
     }
-    t.scrollIntoView({ behavior: "smooth", block: "center" });
-    var f = t.matches("input, select") ? t : t.querySelector("input, button, select");
-    if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (err) {} }, 450);
+    msg.textContent = needText(r, d);
+  }
+  /* زر الإرسال والطلب ناقص: يحدد كل الحقول الناقصة بالأحمر، ويروح لأول واحد */
+  function goToNeed(list, d) {
+    if (!ddPanel.hidden) closeDd(false);
+    list.forEach(function (r) { markNeed(r, d); });
+    var t = $(list[0].el), f = t.matches("input, select") ? t : t.querySelector("input, button, select");
+    setTimeout(function () {
+      if (f) try { f.focus({ preventScroll: true }); } catch (err) {}
+      t.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  }
+  /* الزبون عبر حقل ناقص واشتغل بحقل بعده: الناقص يتحدد بالأحمر بس، والزبون يكمل بمكانه بدون ما تتحرك الصفحة */
+  function checkSkipped(c) {
+    if (!c || !c.matches || !c.matches("input, select, textarea")) return;
+    var d = data(), skipped = missingReq(d).filter(function (r) {
+      var t = $(r.el), pos = t.compareDocumentPosition(c);
+      return (pos & 4) && !(pos & 16);   // 4 = بعده بالصفحة، 16 = جزء منه
+    });
+    if (!skipped.length) return;
+    var y = c.getBoundingClientRect().top;
+    skipped.forEach(function (r) { markNeed(r, d); });
+    window.scrollBy(0, c.getBoundingClientRect().top - y);
   }
   function clearNeeds(d) {
     REQ.forEach(function (r) {
-      if (!r.ok(d)) return;
       var t = $(r.el); if (!t || !t.classList.contains("need")) return;
+      if (!r.ok(d)) { markNeed(r, d); return; }
       t.classList.remove("need");
       var msg = t.nextElementSibling; if (msg && msg.classList.contains("need-msg")) msg.remove();
     });
@@ -976,12 +1004,9 @@ const CONFIG = {
       $("#pViews").textContent = viewsShort(d.pkg);
       $("#picked").hidden = false;
     }
-    if (statusEl.textContent.indexOf("ناقص") === 0 && !missing(d).length) statusEl.textContent = "";
     var num = digits();
     var left = missing(d).length;
     clearNeeds(d);
-    $("#remain").hidden = !left;
-    $("#remainN").textContent = String(left);
     var ready = !!num && !left;
     send.href = ready ? "https://wa.me/" + num + "?text=" + encodeURIComponent(text) : "#order";
     send.classList.toggle("locked", !ready);
@@ -993,6 +1018,9 @@ const CONFIG = {
 
   form.addEventListener("input", refresh);
   form.addEventListener("change", refresh);
+  var PICK = "select, input[type=radio], input[type=checkbox]";
+  form.addEventListener("focusin", function (e) { if (!e.target.matches(PICK)) checkSkipped(e.target); });
+  form.addEventListener("change", function (e) { if (e.target.matches(PICK)) checkSkipped(e.target); });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
 
   /* مخزن الطلبات: يسجل الطلب وياخذ رقم تسلسلي. إذا ما رد خلال 6 ثواني يكمل برقم مؤقت حتى الزبون ما يعلك */
@@ -1078,7 +1106,7 @@ const CONFIG = {
     e.preventDefault();
     if (sending) return;
     var d = data(), mr = missingReq(d);
-    if (mr.length) { statusEl.textContent = ""; markNeed(mr[0]); return; }
+    if (mr.length) { statusEl.textContent = ""; goToNeed(mr, d); return; }
     if (!digits()) { statusEl.textContent = "رقم الواتساب غير مضبوط في الصفحة بعد. انسخ الرسالة وأرسلها يدوياً."; return; }
     sending = true; send.classList.add("locked");
     var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
@@ -1164,7 +1192,7 @@ const CONFIG = {
       var fail = function () { statusEl.textContent = manual; };
       try { navigator.clipboard.writeText(t).then(function () { statusEl.textContent = ok; }, fail); } catch (err) { fail(); }
     };
-    if (missingReq(d).length) { plain(build(d), "تم نسخ الرسالة. كمّل الخطوات حتى ينسجل طلبك."); return; }
+    if (missingReq(d).length) { plain(build(d), "تم نسخ الرسالة، بس طلبك بعده ناقص."); return; }
     if (orderNo && sentSaved && snap(d) === sentSnap) { plain(build(d), "تم نسخ الرسالة."); return; }
     sending = true; send.classList.add("locked");
     var give = null, wait = new Promise(function (ok) { give = ok; }), early = null;
