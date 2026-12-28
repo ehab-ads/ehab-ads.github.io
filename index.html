@@ -675,12 +675,17 @@ const CONFIG = {
   }
 
   /* ===== زر الرجوع بالموبايل: يسد النافذة أو القائمة المفتوحة بدل ما يطلع من الصفحة ===== */
-  var navOpen = null;
-  function navPush(closeFn) { navOpen = closeFn; try { history.pushState({ ihm: 1 }, ""); } catch (err) {} }
-  function navDone() { if (!navOpen) return; navOpen = null; if (history.state && history.state.ihm) history.back(); }
+  var navOpen = null, navBusy = false;   // navBusy: رجوع بالطريق، وأي نافذة جديدة تنتظره يخلص
+  function navMark() { try { history.scrollRestoration = "manual"; history.pushState({ ihm: 1 }, ""); } catch (err) {} }
+  function navPush(closeFn) { navOpen = closeFn; if (!navBusy) navMark(); }
+  function navDone() { if (!navOpen) return; navOpen = null; if (!navBusy && history.state && history.state.ihm) { navBusy = true; history.back(); } }
   window.addEventListener("popstate", function () {
+    if (navBusy) { navBusy = false; if (navOpen) navMark(); else navAuto(); return; }
+    if (!(history.state && history.state.ihm)) navAuto();
     if (navOpen && !(history.state && history.state.ihm)) { var c = navOpen; navOpen = null; c(); }
   });
+
+  function navAuto() { try { history.scrollRestoration = "auto"; } catch (err) {} }
 
   /* package dropdown */
   var ddBtn = $("#ddBtn"), ddPanel = $("#ddPanel"), ddList = $("#ddList"), ddLabel = $("#ddLabel");
@@ -712,8 +717,16 @@ const CONFIG = {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (e.target.type === "radio") { e.target.checked = true; refresh(); } closeDd(true); }
     else if (e.key === "Escape") { closeDd(true); }
   });
-  document.addEventListener("pointerdown", function (e) {
-    if (!ddPanel.hidden && !e.target.closest("#dd")) closeDd(false);
+  /* ضغطة برّه القائمة: تنسد بعد ما توصل الضغطة لمكانها، والعنصر المضغوط يبقى ثابت على الشاشة */
+  document.addEventListener("pointerup", function (e) {
+    var t = e.target;
+    if (ddPanel.hidden || !t.closest || t.closest("#dd")) return;
+    setTimeout(function () {
+      if (ddPanel.hidden) return;
+      var y = t.getBoundingClientRect().top;
+      closeDd(false);
+      window.scrollBy(0, t.getBoundingClientRect().top - y);
+    }, 120);
   });
 
   /* goals */
@@ -741,9 +754,9 @@ const CONFIG = {
   var orderNo = "", linkKey = "", linkFor = "";   // رمز الرابط المختصر، ولأي رابط انعطى
   var NO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   function tempNo() { var t = "IH-T"; for (var i = 0; i < 3; i++) t += NO_CHARS.charAt(Math.floor(Math.random() * NO_CHARS.length)); return t; }
-  function showOrderNo() {
-    $("#orderNo").textContent = orderNo; $("#orderRow").hidden = !orderNo;
-    $("#payOrder").textContent = orderNo || "اللي يطلعلك بعد الإرسال";
+  function showOrderNo(no) {
+    $("#orderNo").textContent = no; $("#orderRow").hidden = !no;
+    $("#payOrder").textContent = no || "اللي يطلعلك بعد الإرسال";
   }
 
   var payBox = $("#pays");
@@ -754,7 +767,7 @@ const CONFIG = {
     payBox.appendChild(wrap);
   });
   $("#payName").textContent = CONFIG.payName;
-  showOrderNo();
+  showOrderNo("");
   $("#payCopy").addEventListener("click", function () {
     var btn = this, num = $("#payNum").textContent;
     var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = "نسخ"; }, 2000); };
@@ -813,6 +826,11 @@ const CONFIG = {
     return gov + "، " + (dist ? "قضاء أو ناحية: " + dist : "قضاء أو ناحية");
   }
 
+  function districtOk() {
+    var gov = val("#f-gov");
+    return !gov || gov === "كل العراق" || $("#f-scope").value !== "district" || !!val("#f-district");
+  }
+
   function audience() {
     var g = form.querySelector('input[name="gender"]:checked').value;
     var a = Number(val("#f-age-from")) || 0, b = Number(val("#f-age-to")) || 0;
@@ -843,14 +861,17 @@ const CONFIG = {
       pay: (function () { var r = form.querySelector('input[name="pay"]:checked'); return r ? CONFIG.payments[Number(r.value)] : null; })(),
       kind: (form.querySelector('input[name="kind"]:checked') || {}).value || "", prev: val("#f-prev"),
       pkg: r ? CONFIG.packages[Number(r.value)] : null, days: chosenDays(r ? CONFIG.packages[Number(r.value)] : null), name: val("#f-name"), phone: normPhone(val("#f-phone")), phoneRaw: val("#f-phone"), page: val("#f-page"),
-      link: normLink(val("#f-link")), linkRaw: val("#f-link"), region: region(), goals: goals.join("، "), audience: audience(),
+      link: normLink(val("#f-link")), linkRaw: val("#f-link"), region: region(), gov: val("#f-gov"), districtOk: districtOk(), goals: goals.join("، "), audience: audience(),
       creative: false, added: $("#f-added").checked, consent: $("#f-consent").checked, notes: val("#f-notes")
     };
   }
 
   function build(d) {
     var lines = ["السلام عليكم، أريد إعلان ممول:"];
-    if (orderNo) lines.push("رقم الطلب: " + ltr(orderNo));
+    if (orderNo && !otherOrder(d)) {
+      lines.push("رقم الطلب: " + ltr(orderNo));
+      if (editLost && snap(d) === sentSnap) lines.push("تنبيه للمكتب: هذا تعديل ما انحفظ بالشيت، اعتمدوا هاي الرسالة");
+    }
     if (d.kind) lines.push("نوع الطلب: " + d.kind);
     if (d.kind === CONFIG.kinds[1] && d.prev) lines.push("رقم الطلب السابق: " + ltr(d.prev));
     if (d.pkg) lines.push("الباقة: " + priceText(d.pkg) + " دينار، " + daysText(d.days) + (d.days < d.pkg.days ? " (بدل " + daysText(d.pkg.days) + ")" : ""));
@@ -879,14 +900,16 @@ const CONFIG = {
     base = base.replace(/^(https?:\/\/)(m|mbasic|web)\.facebook\.com/i, "$1www.facebook.com");
     return base + (keep.length ? "?" + keep.join("&") : "") + hash;
   }
-  function linkOk(d) { return !!d.linkRaw && LINK_RE.test(d.link); }
+  /* لازم صفحة أو منشور، مو بس facebook.com */
+  var LINK_PATH_RE = /^https?:\/\/[^\/]+\/+(?!(home\.php|login(\.php)?|index\.php)?([\/?#]|$))[^\/?#]|^https?:\/\/[^\/]+\/?\?(.*&)?(story_fbid|fbid|id|v)=/i;
+  function linkOk(d) { return !!d.linkRaw && LINK_RE.test(d.link) && LINK_PATH_RE.test(d.link); }
   function normPhone(v) {
     if (!v) return "";
     v = v.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
          .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
          .replace(/[^\d]/g, "");
-    if (v.indexOf("00964") === 0) v = "0" + v.slice(5);
-    else if (v.indexOf("964") === 0) v = "0" + v.slice(3);
+    if (v.indexOf("00964") === 0) v = "0" + v.slice(5).replace(/^0+/, "");
+    else if (v.indexOf("964") === 0) v = "0" + v.slice(3).replace(/^0+/, "");
     else if (v.length === 10 && v.charAt(0) === "7") v = "0" + v;
     return v;
   }
@@ -897,6 +920,8 @@ const CONFIG = {
     { label: "رقم الواتساب", ok: phoneOk, el: "#f-phone", msg: "اكتب رقم عراقي صحيح يبدي بـ 07 ويتكون من 11 رقم" },
     { label: "اسم الصفحة", ok: function (d) { return !!d.page; }, el: "#f-page" },
     { label: "رابط الصفحة أو المنشور", ok: linkOk, el: "#f-link", msg: "الصق رابط صفحتك أو منشورك من فيسبوك أو انستغرام" },
+    { label: "المحافظة", ok: function (d) { return !!d.gov; }, el: "#f-gov", msg: "اختر المحافظة، أو كل العراق" },
+    { label: "اسم القضاء أو الناحية", ok: function (d) { return d.districtOk; }, el: "#f-district", msg: "اكتب اسم القضاء أو الناحية" },
     { label: "الهدف من الإعلان", ok: function (d) { return !!d.goals; }, el: "#goals" },
     { label: "إضافة حسابنا معلن على صفحتك", ok: function (d) { return d.added; }, el: ".req-row" },
     { label: "الموافقة على سياسات ميتا", ok: function (d) { return d.consent; }, el: "label[for=f-consent]" }
@@ -932,6 +957,7 @@ const CONFIG = {
     $("#districtField").hidden = !(hasScope && $("#f-scope").value === "district");
     var d = data(), text = build(d);
     msgEl.textContent = text;
+    showOrderNo(otherOrder(d) ? "" : orderNo);
     $("#payBox").hidden = !d.pay;
     if (d.pay) {
       $("#payNumLabel").textContent = d.pay.numLabel;
@@ -980,7 +1006,8 @@ const CONFIG = {
     };
   }
   /* مفتاح سري لكل طلب: بيه يعرف المخزن إن هذا تعديل على نفس الطلب، فيحدّث سطره بدل ما يبقى على القديم */
-  var orderKey = "", sentSnap = "", sentPage = "", sentLink = "";
+  var orderKey = "", orderTmp = "", orderAt = 0, sentSnap = "", sentPage = "", sentLink = "";
+  var sentSaved = false, editLost = false;   // هل المخزن أكد آخر إرسال، وهل آخر تعديل ما انحفظ
   function newKey() {
     var a = new Uint8Array(16), t = "";
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
@@ -991,55 +1018,80 @@ const CONFIG = {
   function snap(d) { return JSON.stringify(payload(d, "")); }
   /* صفحة ثانية أو منشور ثاني = طلب جديد برقم جديد، حتى ما ينمسح الطلب الأول */
   function otherOrder(d) { return d.page !== sentPage || d.link !== sentLink; }
-  function register(d, cb) {
-    var tmp = tempNo(), done = false;
+  function isTemp(no) { return no.indexOf("IH-T") === 0; }
+  /* cb(الرقم، انسجل؟). إذا فشل بسرعة يعيد مرة وحدة، والمفتاح نفسه يمنع تكرار السطر. الرد المتأخر يروح لـ late */
+  function register(d, cb, late) {
+    var tmp = orderTmp, done = false, start = Date.now(), tries = 0;
     var finish = function (no, saved) { if (done) return; done = true; clearTimeout(timer); cb(no, saved); };
     var timer = setTimeout(function () { finish(tmp, false); }, 6000);
     if (!CONFIG.storeUrl || !window.fetch) { finish(tmp, false); return; }
-    try {
-      var body = payload(d, tmp); body.ekey = orderKey;
-      fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          var good = !!(j && j.ok && /^IH-\d{1,7}$/.test(String(j.no)));
-          if (good && /^[A-Za-z0-9]{6}$/.test(String(j.key || ""))) { linkKey = String(j.key); linkFor = d.link; }
-          finish(good ? String(j.no) : tmp, good);
-        })
-        .catch(function () { finish(tmp, false); });
-    } catch (err) { finish(tmp, false); }
+    var body = payload(d, tmp); body.ekey = orderKey;
+    var again = function () {
+      if (done) return;
+      if (tries < 2 && Date.now() - start < 3500) setTimeout(attempt, 700); else finish(tmp, false);
+    };
+    function attempt() {
+      if (done) return;
+      tries++;
+      try {
+        fetch(CONFIG.storeUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!(j && j.ok && /^IH-\d{1,7}$/.test(String(j.no)))) { again(); return; }
+            if (body.ekey === orderKey && /^[A-Za-z0-9]{6}$/.test(String(j.key || ""))) { linkKey = String(j.key); linkFor = d.link; }
+            if (done) late(String(j.no), body.ekey); else finish(String(j.no), true);
+          })
+          .catch(again);
+      } catch (err) { again(); }
+    }
+    attempt();
   }
-  function openWa(win) {
-    var num = digits(), text = encodeURIComponent(build(data()));
-    var url = "https://wa.me/" + num + "?text=" + text;
+  function openWa(win, d) {
+    var url = "https://wa.me/" + digits() + "?text=" + encodeURIComponent(build(d));
     if (win && !win.closed) { try { win.opener = null; win.location.href = url; return; } catch (err) {} }
     window.location.href = url;
+  }
+
+  /* تسجيل الطلب أو تعديله، وبعده after(d, تعديل؟، انسجل؟) */
+  function submitOrder(d, after) {
+    var now = snap(d), edit = !!orderNo && !otherOrder(d), wasTemp = !edit || isTemp(orderNo);
+    if (!edit) { orderKey = newKey(); orderTmp = tempNo(); orderAt = Date.now(); }
+    statusEl.textContent = edit && !wasTemp ? "جاري حفظ التعديل..." : "جاري تسجيل طلبك...";
+    register(d, function (no, saved) {
+      if (saved || !edit) orderNo = no;
+      sentSnap = now; sentPage = d.page; sentLink = d.link; sentSaved = saved; editLost = !saved && !wasTemp;
+      dropDraft(); saveOrder(); refresh();
+      after(d, edit && !wasTemp, saved);
+    }, function (no, key) {
+      if (key !== orderKey || now !== sentSnap || sentSaved) return;
+      orderNo = no; sentSaved = true; editLost = false; saveOrder(); refresh();
+      statusEl.textContent = "انسجل طلبك رقم " + orderNo + ".";
+    });
+  }
+  function resultText(edit, saved, next) {
+    if (saved) return (edit ? "انحفظ التعديل على طلبك رقم " : "انسجل طلبك رقم ") + orderNo + ". " + next;
+    return (edit ? "التعديل ما انحفظ عندنا بعد" : "طلبك ما تأكد تسجيله عندنا بعد") + "، لازم ترسل رسالة الواتساب حتى نسجله إحنا.";
   }
 
   var sending = false;
   send.addEventListener("click", function (e) {
     e.preventDefault();
     if (sending) return;
-    var mr = missingReq(data());
+    var d = data(), mr = missingReq(d);
     if (mr.length) { statusEl.textContent = ""; markNeed(mr[0]); return; }
     if (!digits()) { statusEl.textContent = "رقم الواتساب غير مضبوط في الصفحة بعد. انسخ الرسالة وأرسلها يدوياً."; return; }
     sending = true; send.classList.add("locked");
     var release = function () { setTimeout(function () { sending = false; refresh(); }, 5000); };
     var win = null;
-    var d = data(), now = snap(d);
-    if (orderNo && now === sentSnap) {
-      statusEl.textContent = "إذا انفتح واتساب، اضغط إرسال هناك.";
-      openWa(window.open("", "_blank")); release(); return;
-    }
     /* رابط wa.me بتبويب جديد: الموبايل يسأل الزبون واتساب لو واتساب الأعمال، وصفحة الطلب تبقى بتبويبها */
     try { win = window.open("", "_blank"); } catch (err) { win = null; }
-    var edit = !!orderNo && !otherOrder(d);
-    if (!edit) orderKey = newKey();
-    statusEl.textContent = edit ? "جاري حفظ التعديل..." : "جاري تسجيل طلبك...";
-    register(d, function (no, saved) {
-      if (!edit || saved) { orderNo = no; sentSnap = now; sentPage = d.page; sentLink = d.link; }
-      showOrderNo(); refresh(); dropDraft();
-      statusEl.textContent = "انسجل طلبك رقم " + orderNo + ". اضغط إرسال بواتساب حتى يوصلنا.";
-      openWa(win); release();
+    if (orderNo && sentSaved && snap(d) === sentSnap) {
+      statusEl.textContent = "إذا انفتح واتساب، اضغط إرسال هناك.";
+      openWa(win, d); release(); return;
+    }
+    submitOrder(d, function (d, edit, saved) {
+      statusEl.textContent = resultText(edit, saved, "اضغط إرسال بواتساب حتى يوصلنا.");
+      openWa(win, d); release();
     });
   });
 
@@ -1056,32 +1108,77 @@ const CONFIG = {
   function saveDraft() {
     clearTimeout(draftT);
     draftT = setTimeout(function () {
-      var v = {};
-      draftFields().forEach(function (x) { v[x.id] = (x.type === "checkbox" || x.type === "radio") ? x.checked : x.value; });
-      try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), v: v, days: daysVal })); } catch (err) {}
+      try { sessionStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), v: fieldValues(), days: daysVal })); } catch (err) {}
     }, 250);
   }
+  /* آخر طلب مرسل يبقى محفوظ 6 ساعات بجهاز الزبون: إذا انعاد تحميل الصفحة، التعديل يروح لنفس الطلب */
+  var LAST = "ihOrder", LAST_TTL = 6 * 60 * 60 * 1000;
+  function fieldValues() {
+    var v = {};
+    draftFields().forEach(function (x) { v[x.id] = (x.type === "checkbox" || x.type === "radio") ? x.checked : x.value; });
+    return v;
+  }
+  function fillFields(v, days) {
+    draftFields().forEach(function (x) {
+      if (!(x.id in v)) return;
+      if (x.type === "checkbox" || x.type === "radio") x.checked = !!v[x.id]; else x.value = v[x.id];
+    });
+    var r = form.querySelector('input[name="pkg"]:checked');
+    if (r) { daysFor = CONFIG.packages[Number(r.value)]; daysVal = Number(days) || daysFor.days; }
+  }
+  function saveOrder() {
+    try {
+      var old = JSON.parse(localStorage.getItem(LAST) || "null"), keep = old && old.key === orderKey && snap(data()) !== sentSnap;
+      localStorage.setItem(LAST, JSON.stringify({ t: orderAt, key: orderKey, tmp: orderTmp, no: orderNo, snap: sentSnap, page: sentPage, link: sentLink,
+        saved: sentSaved, lost: editLost, lk: linkKey, lf: linkFor, v: keep ? old.v : fieldValues(), days: keep ? old.days : daysVal }));
+    } catch (err) {}
+  }
   function dropDraft() { clearTimeout(draftT); try { sessionStorage.removeItem(DRAFT); } catch (err) {} }
+  (function () {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(LAST) || "null"); } catch (err) {}
+    if (!o || !o.v || !o.no || !/^[a-f0-9]{32}$/.test(String(o.key)) || Date.now() - o.t > LAST_TTL) {
+      try { localStorage.removeItem(LAST); } catch (err) {}
+      return;
+    }
+    orderAt = o.t; orderKey = o.key; orderTmp = o.tmp; orderNo = o.no; sentSnap = o.snap; sentPage = o.page; sentLink = o.link;
+    sentSaved = !!o.saved; editLost = !!o.lost; linkKey = o.lk || ""; linkFor = o.lf || "";
+    fillFields(o.v, o.days);
+    statusEl.textContent = sentSaved ? "هذا طلبك رقم " + orderNo + ". أي تعديل ترسله يروح لنفس الطلب." : "طلبك ما تأكد تسجيله بعد. اضغط إرسال حتى نسجله.";
+  })();
   (function () {
     var d = null;
     try { d = JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch (err) {}
     if (!d || !d.v || Date.now() - d.t > DRAFT_TTL) { dropDraft(); return; }
-    draftFields().forEach(function (x) {
-      if (!(x.id in d.v)) return;
-      if (x.type === "checkbox" || x.type === "radio") x.checked = !!d.v[x.id]; else x.value = d.v[x.id];
-    });
-    var r = form.querySelector('input[name="pkg"]:checked');
-    if (r) { daysFor = CONFIG.packages[Number(r.value)]; daysVal = Number(d.days) || daysFor.days; }
+    fillFields(d.v, d.days);
   })();
   form.addEventListener("input", saveDraft);
   form.addEventListener("change", saveDraft);
   ["daysMinus", "daysPlus"].forEach(function (id) { $("#" + id).addEventListener("click", saveDraft); });
 
+  /* النسخ: إذا الخطوات كاملة ينسجل الطلب أول، حتى الرسالة المنسوخة تطلع برقمها */
   $("#copy").addEventListener("click", function () {
-    var text = build(data());
-    var fail = function () { statusEl.textContent = "ما كدرنا ننسخ. حدد الرسالة وانسخها يدوياً."; };
-    try { navigator.clipboard.writeText(text).then(function () { statusEl.textContent = "تم نسخ الرسالة."; }, fail); }
-    catch (err) { fail(); }
+    if (sending) return;
+    var d = data(), manual = "ما كدرنا ننسخ. حدد الرسالة وانسخها يدوياً.";
+    var plain = function (t, ok) {
+      var fail = function () { statusEl.textContent = manual; };
+      try { navigator.clipboard.writeText(t).then(function () { statusEl.textContent = ok; }, fail); } catch (err) { fail(); }
+    };
+    if (missingReq(d).length) { plain(build(d), "تم نسخ الرسالة. كمّل الخطوات حتى ينسجل طلبك."); return; }
+    if (orderNo && sentSaved && snap(d) === sentSnap) { plain(build(d), "تم نسخ الرسالة."); return; }
+    sending = true; send.classList.add("locked");
+    var give = null, wait = new Promise(function (ok) { give = ok; }), early = null;
+    /* سفاري يسمح بالنسخ بس وقت الضغطة، فنعطيه وعد بالنص ويكتمل لما يجي الرقم */
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write)
+        early = navigator.clipboard.write([new ClipboardItem({ "text/plain": wait.then(function (t) { return new Blob([t], { type: "text/plain" }); }) })])
+          .then(function () { return true; }, function () { return false; });
+    } catch (err) { early = null; }
+    submitOrder(d, function (d, edit, saved) {
+      var t = build(d), ok = resultText(edit, saved, "تم نسخ الرسالة، ارسلها على واتساب المكتب.");
+      give(t); sending = false; refresh(); statusEl.textContent = ok;
+      (early || Promise.resolve(false)).then(function (copied) { if (!copied) plain(t, ok); });
+    });
   });
 
   refresh();
@@ -1095,6 +1192,7 @@ const CONFIG = {
   var vm = $("#vmodal"), vmVideo = $("#vmVideo"), vmOpener = null;
   function openLesson(k) {
     var L = LESSONS[k]; if (!L) return;
+    if (!ddPanel.hidden) closeDd(false);
     vmOpener = document.activeElement;
     $("#vmTitle").textContent = L.title;
     if (L.video) { vmVideo.hidden = false; if (vmVideo.getAttribute("src") !== L.video) { vmVideo.src = L.video; vmVideo.poster = L.poster || ""; } }
